@@ -633,6 +633,29 @@ button.game:active { transform: scale(0.985); }
   .game[class*="cat-"] h3 { font-size: 1rem; }
 }
 @media (min-width: 700px) and (max-width: 899px) { .ggrid { grid-template-columns: 1fr 1fr; } }
+/* Chiffre ou lettre */
+.obox { position: relative; border-radius: 16px; background: var(--tile); border: 1px solid var(--line); padding: 18px 10px; display: flex; justify-content: center; user-select: none; -webkit-user-select: none; overflow: hidden; }
+.ocol { position: relative; width: min(46%, 230px); display: flex; flex-direction: column; gap: 10px; }
+.ocard { position: relative; aspect-ratio: 5 / 4; border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.16); display: grid; place-items: center; }
+.ocard .opair { font: 700 clamp(2.4rem, 11vw, 4.2rem)/1 var(--font-display); color: #e39b12; letter-spacing: .02em; opacity: 0; transition: opacity .14s ease; }
+.ocard .opair.on { opacity: 1; }
+.ocard .opair.dim { opacity: .3; }
+.ocard .opair.f1 { font-family: Georgia, "Times New Roman", serif; }
+.ocard .opair.f2 { font-family: "SF Mono", Menlo, Consolas, monospace; font-weight: 600; }
+.otip { position: absolute; width: 46%; max-width: 130px; font-size: .74rem; line-height: 1.2; text-align: center; padding: 6px 8px; border-radius: 10px; background: var(--surface); color: var(--fg); border: 1px solid var(--line); transition: opacity .3s ease, transform .3s ease; }
+.otip.top { right: calc(100% + 12px); top: 25%; transform-origin: right center; }
+.otip.bot { left: calc(100% + 12px); top: 70%; transform-origin: left center; }
+.otip.small { transform: scale(.8); opacity: .7; }
+.otip.gone { transform: scale(.5); opacity: 0; }
+.omark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 800 2.2rem/1 var(--font-display); opacity: 0; pointer-events: none; z-index: 2; text-shadow: 0 1px 0 #fff; }
+.omark.good { color: var(--good); } .omark.bad { color: #e8692c; }
+.omark.on { animation: omark .45s both; }
+@keyframes omark { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+.obonus { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--tile); z-index: 3; }
+.obonus small { font-weight: 700; color: var(--muted); font-size: .9rem; }
+.obonus b { font: 800 2.2rem var(--font-display); color: var(--fg); }
+.obox .mcount { z-index: 3; }
+@media (max-width: 420px) { .ocol { width: 44%; } .otip { font-size: .66rem; padding: 5px 6px; } }
 .sync-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .sync-row input { flex: 1 1 200px; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; }
 .sync-row .btn { flex: 0 0 auto; }
@@ -1377,6 +1400,46 @@ button.game:active { transform: scale(0.985); }
     </div>
   </section>
 
+  <section id="duo" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="topbar">
+      <button class="back" id="z-back" type="button">← Accueil</button>
+      <span class="eyebrow">Passage d'une tâche à l'autre</span>
+    </div>
+    <h2>Chiffre ou lettre</h2>
+    <div class="stats">
+      <div class="stat"><small>Score</small><b class="num" id="z-score">0</b></div>
+      <div class="stat"><small>Bonus</small><div class="dots" id="z-dots"></div></div>
+      <div class="stat"><small>Temps</small><b class="num" id="z-time">60</b></div>
+    </div>
+    <div class="obox" id="z-box">
+      <div class="ocol">
+        <div class="ocard" id="z-top"><span class="opair"></span></div>
+        <div class="ocard" id="z-bot"><span class="opair"></span></div>
+        <span class="otip top" id="z-tip-top">Le chiffre est-il <b>pair</b> ?</span>
+        <span class="otip bot" id="z-tip-bot">La lettre est-elle une <b>voyelle</b> ?</span>
+        <span class="omark" id="z-mark" aria-hidden="true"></span>
+      </div>
+      <div class="obonus" id="z-bonus" hidden><small>Bonus de score</small><b class="num"></b></div>
+    </div>
+    <p class="status" id="z-status" aria-live="polite">Carte du haut : le chiffre est-il pair ? Carte du bas : la lettre est-elle une voyelle ?</p>
+    <div class="answers" id="z-pad">
+      <button class="btn no" type="button" data-a="0" disabled>← NON</button>
+      <button class="btn" type="button" data-a="1" disabled>OUI →</button>
+    </div>
+    <p class="kbd">Au clavier : ← pour NON, → pour OUI.</p>
+    <div class="actions" id="z-start-wrap"><button class="btn" id="z-start" type="button">Commencer</button></div>
+    <div class="panel" id="z-end" hidden>
+      <span class="eyebrow">Temps écoulé</span>
+      <div class="big num" id="z-final">0</div>
+      <p id="z-end-detail"></p>
+      <p class="record" id="z-end-record" hidden>Nouveau record !</p>
+      <div class="actions">
+        <button class="btn" id="z-again" type="button">Rejouer</button>
+        <button class="btn secondary" id="z-home" type="button">Accueil</button>
+      </div>
+    </div>
+  </section>
+
   <section id="vapeur" hidden style="display:flex;flex-direction:column;gap:18px">
     <div class="topbar">
       <button class="back" id="v-back" type="button">← Accueil</button>
@@ -1442,6 +1505,8 @@ const GAMES = [
     icon: '<svg viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="6" fill="#4f9fc4"/><path d="M13 19l-4 5h8z" fill="rgba(0,0,0,.25)"/><ellipse cx="13" cy="12" rx="4" ry="8" fill="#e2604a"/></svg>' },
   { id: "vol", name: "L'oiseau du milieu", skill: "Attention sélective", desc: "Indique où vole l'oiseau du milieu, sans te laisser distraire.", ready: true,
     icon: '<svg viewBox="0 0 26 26"><g fill="var(--muted)" opacity=".55"><path d="M3 5l4 2-4 2 1-2z"/><path d="M3 17l4 2-4 2 1-2z"/></g><path d="M9 13l8-4-2 4 2 4z" fill="var(--accent)"/><g fill="var(--muted)" opacity=".55"><path d="M19 5l4 2-4 2 1-2z"/><path d="M19 17l4 2-4 2 1-2z"/></g></svg>' },
+  { id: "duo", name: "Chiffre ou lettre", skill: "Adaptabilité · passage d'une tâche à l'autre", desc: "En haut, le chiffre est-il pair ? En bas, la lettre est-elle une voyelle ?", ready: true,
+    icon: '<svg viewBox="0 0 26 26"><rect x="6" y="1" width="14" height="11" rx="2.5" fill="var(--surface)" stroke="var(--muted)"/><rect x="6" y="14" width="14" height="11" rx="2.5" fill="var(--surface)" stroke="var(--muted)"/><text x="13" y="9.6" text-anchor="middle" font-size="7.5" font-weight="800" fill="#e39b12" font-family="system-ui,sans-serif">4E</text></svg>' },
   { id: "encre", name: "Sens ou encre", skill: "Adaptabilité · inhibition", desc: "Le mot de gauche nomme-t-il la couleur de l'encre à droite ?", ready: true,
     icon: '<svg viewBox="0 0 26 26"><rect x="1" y="7" width="11" height="12" rx="2.5" fill="var(--surface)" stroke="var(--muted)"/><rect x="14" y="7" width="11" height="12" rx="2.5" fill="var(--surface)" stroke="var(--muted)"/><rect x="3.5" y="12" width="6" height="2.4" rx="1.2" fill="var(--fg)"/><rect x="16.5" y="12" width="6" height="2.4" rx="1.2" fill="#e53935"/></svg>' },
   { id: "chance", name: "Tour de chance", skill: "Maths · probabilités", desc: "Ajoute des cartes sur la table pour obtenir exactement les chances demandées.", ready: true,
@@ -1652,7 +1717,7 @@ function renderTrend() {
 function go(view) { location.hash = view === "home" ? "" : view; show(); }
 function show() {
   const h = location.hash.slice(1);
-  const VIEWS = ["grille", "vapeur", "trains", "courant", "pierre", "tableau", "tournee", "pli", "motif", "unique", "plein", "voisins", "fil", "vol", "encre", "pluie", "robot", "marq", "semis", "echo", "monte", "chance"];
+  const VIEWS = ["grille", "vapeur", "trains", "courant", "pierre", "tableau", "tournee", "pli", "motif", "unique", "plein", "voisins", "fil", "vol", "encre", "pluie", "robot", "marq", "semis", "echo", "monte", "chance", "duo"];
   const v = VIEWS.includes(h) ? h : "home";
   for (const id of ["home", ...VIEWS]) document.getElementById(id).hidden = id !== v;
   if (v === "courant") C.reset(); else C.stop();
@@ -1674,6 +1739,7 @@ function show() {
   if (v === "echo") Y.reset(); else Y.stop();
   if (v === "monte") H.reset(); else H.stop();
   if (v === "chance") N.reset(); else N.stop();
+  if (v === "duo") Z.reset(); else Z.stop();
   if (v === "trains") T.reset(); else T.stop();
   if (v === "grille") G.reset(); else G.stop();
   if (v === "vapeur") V.reset(); else V.stop();
@@ -4993,6 +5059,119 @@ const N = (() => {
   return { reset, stop, _st: () => st, _make: makeRule, _ok: ok };
 })();
 
+/* ---------- Chiffre ou lettre ---------- */
+const Z = (() => {
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // 50 × multiplicateur par bonne réponse ; 4 bonnes d'affilée font monter le multiplicateur de 1 ;
+  // erreur : pastilles vidées, ou multiplicateur −1 si elles étaient déjà vides ; bonus de fin 250 × multiplicateur.
+  const DURATION = 60000, DOTS = 4, MAX_MULT = 10;
+  const VOWELS = "AEIU", CONSONANTS = "GKMR", DIGITS = "23456789";
+  let st = null, run = 0, tick = 0;
+  const rnd = n => Math.floor(Math.random() * n);
+  const pick = s => s[rnd(s.length)];
+  const snd = k => { try { if (typeof SND !== "undefined") SND.play(k); } catch {} };
+
+  function paint() {
+    $("z-score").textContent = st.score;
+    $("z-dots").innerHTML = dotsHtml(st.dots, DOTS, st.mult);
+    $("z-time").textContent = Math.ceil(Math.max(0, st.left) / 1000);
+    // les bulles d'aide s'effacent quand le multiplicateur monte et reviennent au ×1
+    const cls = st.mult > 1 ? "gone" : st.dots >= 3 ? "small" : "";
+    for (const id of ["z-tip-top", "z-tip-bot"]) $(id).className = "otip " + (id.endsWith("top") ? "top " : "bot ") + cls;
+  }
+  function say(t, cls = "") { const s = $("z-status"); s.textContent = t; s.className = "status " + cls; }
+  function lock(on) { for (const b of $("z-pad").children) b.disabled = on; }
+  function clearCards() { for (const id of ["z-top", "z-bot"]) { const p = $(id).firstElementChild; p.className = "opair"; p.textContent = ""; } }
+  function deal() {
+    const top = Math.random() < 0.5, yes = Math.random() < 0.5;
+    const digit = top ? pick(yes ? "2468" : "3579") : pick(DIGITS);
+    const letter = top ? pick(VOWELS + CONSONANTS) : pick(yes ? VOWELS : CONSONANTS);
+    const txt = Math.random() < 0.5 ? digit + letter : letter + digit;
+    // pas deux fois de suite la même carte
+    if (st.card && st.card.txt === txt && st.card.top === top) return deal();
+    st.card = { top, yes, txt };
+    clearCards();
+    const p = $(top ? "z-top" : "z-bot").firstElementChild;
+    p.textContent = txt; p.className = "opair f" + rnd(3);
+    void p.offsetWidth; p.classList.add("on");
+    st.shownAt = performance.now();
+  }
+  function mark(ok) {
+    const m = $("z-mark"); m.className = "omark"; m.textContent = ok ? "✓" : "✕";
+    void m.offsetWidth; m.className = "omark on " + (ok ? "good" : "bad");
+  }
+  function reset() {
+    run++; clearInterval(tick);
+    st = { score: 0, mult: 1, dots: 0, count: 0, wrong: 0, best: 1, left: DURATION, playing: false, ready: false, card: null };
+    clearCards(); $("z-bonus").hidden = true;
+    paint(); lock(true);
+    $("z-start-wrap").hidden = false; $("z-end").hidden = true;
+    say("Carte du haut : le chiffre est-il pair ? Carte du bas : la lettre est-elle une voyelle ?");
+  }
+  function stop() { run++; clearInterval(tick); }
+  function start() {
+    const my = run;
+    $("z-start-wrap").hidden = true; say("");
+    st.playing = true; st.ready = true; lock(false);
+    deal();
+    let last = performance.now();
+    tick = setInterval(() => {
+      if (my !== run) return clearInterval(tick);
+      const now = performance.now(); st.left -= now - last; last = now; paint();
+      if (st.left <= 0) end();
+    }, 100);
+  }
+  function answer(yes) {
+    if (!st || !st.playing || !st.ready) return;
+    const ok = yes === st.card.yes;
+    mark(ok);
+    if (ok) {
+      if (st.dots >= DOTS) { if (st.mult < MAX_MULT) st.mult++; st.dots = 1; } else st.dots++;
+      st.count++; st.score += 50 * st.mult; st.best = Math.max(st.best, st.mult);
+      snd("good"); say("");
+    } else {
+      st.wrong++;
+      if (st.dots > 0) st.dots = 0; else st.mult = Math.max(1, st.mult - 1);
+      snd("bad");
+      const c = st.card;
+      say(c.top ? (c.yes ? "C'était OUI : le chiffre est pair (carte du haut)." : "C'était NON : le chiffre est impair (carte du haut).")
+                : (c.yes ? "C'était OUI : la lettre est une voyelle (carte du bas)." : "C'était NON : la lettre est une consonne (carte du bas)."));
+    }
+    paint();
+    deal();
+  }
+  async function end() {
+    const my = run;
+    clearInterval(tick); st.left = 0; st.playing = false; st.ready = false; lock(true); paint();
+    clearCards();
+    const bonus = 250 * st.mult;
+    await sleep(500); if (my !== run) return;
+    const b = $("z-bonus"); b.lastElementChild.textContent = bonus; b.hidden = false; say("");
+    await sleep(1200); if (my !== run) return;
+    st.score += bonus; paint();
+    await sleep(700); if (my !== run) return;
+    b.hidden = true;
+    const prevBest = bestFor("duo");
+    $("z-final").textContent = st.score;
+    $("z-end-detail").textContent = `${st.count} carte${st.count > 1 ? "s" : ""} juste${st.count > 1 ? "s" : ""}${st.wrong ? `, ${st.wrong} erreur${st.wrong > 1 ? "s" : ""}` : ""}, multiplicateur final ×${st.mult} (bonus ${bonus}).`;
+    $("z-end-record").hidden = !(st.score > prevBest && st.score > 0);
+    $("z-end").hidden = false;
+    addScore({ game: "duo", score: st.score, correct: st.count, at: new Date().toISOString() });
+  }
+
+  for (const b of $("z-pad").children) b.addEventListener("pointerdown", e => { e.preventDefault(); answer(b.dataset.a === "1"); });
+  document.addEventListener("keydown", e => {
+    if ($("duo").hidden || !st || !st.playing) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); if (!e.repeat) answer(e.key === "ArrowRight"); }
+  });
+  $("z-start").addEventListener("click", start);
+  $("z-again").addEventListener("click", () => { reset(); start(); });
+  $("z-home").addEventListener("click", () => go("home"));
+  $("z-back").addEventListener("click", () => go("home"));
+  return { reset, stop, _st: () => st };
+})();
+
 /* ---------- Jamais deux fois ---------- */
 const U = (() => {
   const $ = id => document.getElementById(id);
@@ -5239,6 +5418,7 @@ const HOWTO = {
   voisins: ["Choisis un niveau.", "Pose chaque tuile sur la grille.", "Dessus-dessous : même couleur. Côte à côte : même symbole."],
   fil: ["Des animaux passent sur la rivière.", "Retiens-les bien.", "Touche celui que tu as déjà vu au tour d'avant."],
   vol: ["Plusieurs oiseaux s'affichent.", "Indique où va l'oiseau du milieu.", "Ignore les autres, même s'ils vont ailleurs."],
+  duo: ["Un chiffre et une lettre s'affichent sur la carte du haut ou celle du bas.", "Carte du haut : le chiffre est-il pair ? Carte du bas : la lettre est-elle une voyelle ?", "Réponds OUI ou NON (← et → au clavier). Les bonnes réponses d'affilée font monter le bonus."],
   encre: ["À gauche, un mot. À droite, un mot écrit en couleur.", "Réponds OUI si le mot de gauche nomme la couleur de l'encre à droite.", "Ne te laisse pas piéger par le sens du mot de droite."],
   chance: ["Regarde les chances demandées.", "Ajoute des cartes sur la table.", "Obtiens exactement ces chances de tirer la bonne carte."],
   pluie: ["Des gouttes tombent avec un calcul.", "Tape le résultat avant qu'elles touchent l'eau.", "Si trop de gouttes tombent, la partie s'arrête."],
