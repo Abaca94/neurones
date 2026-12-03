@@ -535,6 +535,104 @@ button.game:active { transform: scale(0.985); }
 .nhelp { position: absolute; right: 10px; bottom: 15px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; background: #26b5d6; color: #fff; font: 800 1.3rem var(--font-display); cursor: pointer; }
 .nbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .nstage .mcount { z-index: 2; }
+/* v23 : séance du jour, forme par domaine, couleurs par catégorie, écran d'avant-jeu, retours sonores */
+:root {
+  --c0: #7a4fd6; --c1: #1b8f9e; --c2: #e07b1a; --c3: #2f9a4c; --c4: #3b6fd6; --c5: #d0457a;
+}
+:root[data-theme="dark"] { --c0: #b89cff; --c1: #4fc8d6; --c2: #ffab5c; --c3: #6fd68a; --c4: #86a8ff; --c5: #ff8ab4; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --c0: #b89cff; --c1: #4fc8d6; --c2: #ffab5c; --c3: #6fd68a; --c4: #86a8ff; --c5: #ff8ab4; }
+}
+.cat-0 { --cat: var(--c0); } .cat-1 { --cat: var(--c1); } .cat-2 { --cat: var(--c2); }
+.cat-3 { --cat: var(--c3); } .cat-4 { --cat: var(--c4); } .cat-5 { --cat: var(--c5); }
+.game[class*="cat-"] .icon { width: 56px; height: 56px; border-radius: 14px; background: color-mix(in srgb, var(--cat) 16%, var(--surface)); }
+.game[class*="cat-"] .icon svg { width: 32px; height: 32px; }
+.game[class*="cat-"] .skill { color: var(--cat); }
+.game[class*="cat-"]:hover { border-color: var(--cat); }
+.game.done-today { box-shadow: inset 4px 0 0 var(--cat); }
+.gcat[class*="cat-"] { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+.gcat[class*="cat-"]::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--cat); }
+
+/* Séance du jour */
+.today { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.today-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.streak { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .85rem; padding: 6px 12px; border-radius: 999px; background: var(--glow-soft); color: var(--fg); white-space: nowrap; }
+.streak svg { width: 14px; height: 14px; }
+.today-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.today-list li { min-width: 0; }
+.today-list button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; cursor: pointer; position: relative; }
+.today-list button:hover { border-color: var(--cat); }
+.today-list .icon { width: 48px; height: 48px; border-radius: 12px; background: color-mix(in srgb, var(--cat) 16%, var(--surface)); }
+.today-list .icon svg { width: 28px; height: 28px; }
+.today-list .tname { font-size: .72rem; line-height: 1.2; text-align: center; font-weight: 700; hyphens: manual; -webkit-hyphens: manual; }
+.today-list .tcheck { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--good); color: var(--surface); display: grid; place-items: center; font-size: .75rem; font-weight: 800; }
+.today-list li.next button { border-color: var(--accent); border-width: 2px; padding: 9px 3px; }
+.today-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.today-recap { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+.today-recap .rrow { display: flex; justify-content: space-between; gap: 12px; }
+.today-recap .rrow span { color: var(--muted); }
+.today-recap .tag { font-size: .72rem; font-weight: 700; color: var(--good); margin-left: 6px; }
+@media (max-width: 420px) { .today-list .tname { font-size: .6rem; } .today-list .icon { width: 40px; height: 40px; } }
+
+/* Forme par domaine */
+.form-box { display: flex; flex-direction: column; gap: 12px; }
+.form-all { text-align: right; }
+.form-all b { font-family: var(--font-display); font-size: 1.8rem; line-height: 1; display: block; }
+.form-all small { color: var(--muted); font-size: .75rem; }
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 900px) { .form-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.form-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.form-tile small { color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.form-tile b { font-family: var(--font-display); font-size: 1.4rem; line-height: 1.1; }
+.form-tile .bar { height: 6px; border-radius: 99px; background: var(--tile); overflow: hidden; }
+.form-tile .bar i { display: block; height: 100%; background: var(--cat); border-radius: 99px; }
+.form-tile em { font-style: normal; font-size: .72rem; color: var(--muted); }
+
+/* Écran d'avant-jeu */
+.intro { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; }
+.intro-in { max-width: 560px; margin: 0 auto; min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px)); }
+.intro-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding-top: 12px; }
+.intro-hero .icon { width: 96px; height: 96px; border-radius: 26px; background: color-mix(in srgb, var(--cat) 18%, var(--surface)); animation: introPop .45s cubic-bezier(.3,1.6,.5,1) both; }
+.intro-hero .icon svg { width: 56px; height: 56px; }
+.intro-hero .skill { color: var(--cat); font-weight: 700; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; }
+.intro-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: st; }
+.intro-steps li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; counter-increment: st; animation: introUp .4s ease both; }
+.intro-steps li:nth-child(2) { animation-delay: .08s; } .intro-steps li:nth-child(3) { animation-delay: .16s; }
+.intro-steps li::before { content: counter(st); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--cat); color: var(--surface); font-weight: 800; font-family: var(--font-display); }
+.intro-best { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.intro .actions .btn { min-width: 180px; }
+.intro .session-tag { align-self: center; }
+@keyframes introPop { from { transform: scale(.6); opacity: 0; } }
+@keyframes introUp { from { transform: translateY(10px); opacity: 0; } }
+
+/* Fin de partie enrichie */
+.endx { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.endx .cmp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.endx .cmp div { background: var(--bg); border-radius: 10px; padding: 8px; }
+.endx .cmp small { display: block; color: var(--muted); font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.endx .cmp b { font-family: var(--font-display); font-size: 1.15rem; }
+.endx .seance { font-weight: 700; color: var(--accent); }
+.session-tag { display: inline-flex; gap: 6px; align-items: center; font-size: .8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
+.panel.recorded .big { animation: recPulse 1s ease 2; color: var(--good); }
+@keyframes recPulse { 50% { transform: scale(1.12); } }
+.status.good { animation: okPop .3s ease; } .status.bad { animation: noShake .35s ease; }
+@keyframes okPop { 40% { transform: scale(1.08); } }
+@keyframes noShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.sound-btn { font: inherit; font-size: .85rem; font-weight: 700; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 40px; }
+.sound-btn { white-space: nowrap; align-self: flex-start; }
+.today-head { flex-wrap: wrap; }
+.form-all { white-space: nowrap; }
+#home.wrap { max-width: none; }
+@media (prefers-reduced-motion: reduce) { .intro *, .status, .panel .big { animation: none !important; } }
+/* Téléphone : cartes de jeu compactes sur deux colonnes */
+@media (max-width: 699px) {
+  .ggrid { grid-template-columns: 1fr 1fr; }
+  .game[class*="cat-"] { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 8px; padding: 14px 10px; height: 100%; align-content: start; }
+  .game[class*="cat-"] .skill, .game[class*="cat-"] .note { display: none; }
+  .game[class*="cat-"] h3 { font-size: 1rem; }
+}
+@media (min-width: 700px) and (max-width: 899px) { .ggrid { grid-template-columns: 1fr 1fr; } }
 .sync-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .sync-row input { flex: 1 1 200px; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; }
 .sync-row .btn { flex: 0 0 auto; }
@@ -554,6 +652,33 @@ button.game:active { transform: scale(0.985); }
       </div>
     </header>
 
+    <section class="today" id="today" aria-labelledby="today-title">
+      <div class="today-head">
+        <div>
+          <span class="eyebrow" id="today-date">Aujourd'hui</span>
+          <h2 id="today-title">Séance du jour</h2>
+        </div>
+        <span class="streak" id="streak" hidden></span>
+      </div>
+      <ol class="today-list" id="today-list"></ol>
+      <div class="today-foot">
+        <button class="btn" id="today-go" type="button">Commencer la séance</button>
+        <span class="note" id="today-note">5 jeux, environ 10 minutes.</span>
+      </div>
+      <div class="today-recap" id="today-recap" hidden></div>
+    </section>
+
+    <section class="form-box" aria-labelledby="form-title">
+      <div class="today-head">
+        <div>
+          <h3 id="form-title">Ta forme par domaine</h3>
+          <p class="note">Base 100 : ton niveau à tes premières parties.</p>
+        </div>
+        <div class="form-all" id="form-all"></div>
+      </div>
+      <div class="form-grid" id="form-grid"></div>
+    </section>
+
     <div class="hometop">
       <section class="history">
         <h3>Progression</h3>
@@ -564,6 +689,7 @@ button.game:active { transform: scale(0.985); }
         <h3>Dernières parties</h3>
         <ol id="history"></ol>
         <p class="note" id="sync-note">Chargement de tes scores…</p>
+        <button class="sound-btn" id="sound-btn" type="button">Son : activé</button>
       </section>
     </div>
 
@@ -1460,13 +1586,13 @@ function renderHome() {
   if (rest.length) groups.push(["Autres", rest]);
   for (const [cat, list] of groups) {
     if (!list.length) continue;
-    const h = document.createElement("h3"); h.className = "gcat"; h.textContent = cat;
+    const h = document.createElement("h3"); h.className = "gcat cat-" + CATS.indexOf(cat); h.textContent = cat;
     wrap.appendChild(h);
     const grid = document.createElement("div"); grid.className = "ggrid";
     wrap.appendChild(grid);
   for (const g of list) {
     const el = document.createElement(g.ready ? "button" : "div");
-    el.className = "game";
+    el.className = "game cat-" + CATS.indexOf(cat) + (typeof playedToday === "function" && playedToday(g.id) ? " done-today" : "");
     if (g.ready) { el.type = "button"; el.addEventListener("click", () => go(g.id)); }
     else el.setAttribute("aria-disabled", "true");
     const best = bestFor(g.id);
@@ -1481,6 +1607,7 @@ function renderHome() {
   }
   }
   renderTrend();
+  if (typeof renderToday === "function") { renderToday(); renderForm(); }
   const list = document.getElementById("history");
   list.innerHTML = "";
   const recent = scores.slice(0, 5);
@@ -5088,8 +5215,253 @@ const K = (() => {
   return { reset, stop };
 })();
 
+/* ---------- v23 : séance du jour, forme par domaine, avant-jeu, fin de partie, sons ---------- */
+const CAT_NAMES = ["Mémoire", "Attention", "Rapidité", "Adaptabilité", "Raisonnement", "Maths"];
+function catIndex(g) { const w = g.skill.split(/[ ·]/)[0]; return CAT_NAMES.indexOf(w === "Vitesse" ? "Rapidité" : w); }
+const HOWTO = {
+  grille: ["Des cases s'allument l'une après l'autre.", "Retouche-les dans le même ordre.", "La séquence s'allonge à chaque réussite. Trois erreurs et la partie s'arrête."],
+  trains: ["Des trains de couleur sortent du tunnel.", "Touche les aiguillages pour changer leur route.", "Envoie chaque train à la gare de sa couleur."],
+  courant: ["Flèches bleues : réponds dans le sens où elles pointent.", "Flèches ambre : réponds dans le sens où elles se déplacent.", "Va vite et juste : les bonnes réponses d'affilée font monter le bonus."],
+  pierre: ["Fixe le point au centre.", "Des chiffres apparaissent un court instant autour.", "Touche ensuite leurs places dans l'ordre."],
+  tableau: ["Deux calculs s'affichent.", "Touche celui qui donne le plus grand résultat.", "Les bonnes réponses d'affilée font monter le bonus."],
+  tournee: ["Ramasse chaque colis.", "Dépose-le à la maison de sa couleur.", "Choisis le trajet le plus court : le carburant est compté."],
+  pli: ["Les volets vont se replier sur le volet doré.", "Imagine le résultat et touche une case dorée qui restera libre.", "Plus tu réponds vite, plus le niveau monte."],
+  motif: ["Des cases s'allument un instant.", "Retrouve-les toutes, dans n'importe quel ordre.", "Réussis pour en avoir davantage à retenir."],
+  echo: ["Les cartes arrivent une par une.", "La carte de droite est-elle la même que celle d'il y a deux cartes ?", "Réponds vite : les bonnes réponses d'affilée font monter le bonus."],
+  monte: ["Regarde les caisses qui entrent dans le monte-charge.", "Retiens ce qu'il contient.", "Livre seulement les commandes que tu peux servir."],
+  unique: ["À chaque vague, de nouveaux objets apparaissent.", "Touche un objet que tu n'as encore jamais choisi.", "Le nombre d'objets augmente à chaque manche."],
+  plein: ["Prépare chaque verre commandé.", "Lance le robinet.", "Sers le verre quand le bouton passe au vert."],
+  voisins: ["Choisis un niveau.", "Pose chaque tuile sur la grille.", "Dessus-dessous : même couleur. Côte à côte : même symbole."],
+  fil: ["Des animaux passent sur la rivière.", "Retiens-les bien.", "Touche celui que tu as déjà vu au tour d'avant."],
+  vol: ["Plusieurs oiseaux s'affichent.", "Indique où va l'oiseau du milieu.", "Ignore les autres, même s'ils vont ailleurs."],
+  encre: ["À gauche, un mot. À droite, un mot écrit en couleur.", "Réponds OUI si le mot de gauche nomme la couleur de l'encre à droite.", "Ne te laisse pas piéger par le sens du mot de droite."],
+  chance: ["Regarde les chances demandées.", "Ajoute des cartes sur la table.", "Obtiens exactement ces chances de tirer la bonne carte."],
+  pluie: ["Des gouttes tombent avec un calcul.", "Tape le résultat avant qu'elles touchent l'eau.", "Si trop de gouttes tombent, la partie s'arrête."],
+  robot: ["Une silhouette de robot s'affiche.", "Prends seulement les pièces qui vont dedans.", "Laisse passer toutes les autres."],
+  marq: ["Glisse les pièces dans la silhouette.", "Fais-les pivoter avec les boutons.", "Moins tu tournes de pièces, plus tu gagnes de points."],
+  semis: ["Chaque graine a ses règles de placement.", "Plante-les une à une.", "Trouve un ordre qui respecte toutes les règles."],
+  vapeur: ["Un symbole apparaît, puis un autre.", "Est-il le même que le précédent ?", "Réponds le plus vite possible."]
+};
+
+const dayKey = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+const todayKey = () => dayKey(Date.now());
+const gameById = id => GAMES.find(g => g.id === id);
+
+// Séance du jour : 5 jeux de 5 domaines différents, tirés selon la date (la même sur tous les appareils).
+function todayPlan() {
+  const key = todayKey();
+  let seed = 0; for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const cats = [0, 1, 2, 3, 4, 5].sort(() => rnd() - 0.5).slice(0, 5);
+  return cats.map(c => { const list = GAMES.filter(g => g.ready && catIndex(g) === c); return list[Math.floor(rnd() * list.length)].id; });
+}
+const playedToday = id => scores.some(s => s.game === id && s.at && dayKey(s.at) === todayKey());
+const SEANCE_KEY = "neurones-seance";
+function seanceOn() { try { return localStorage.getItem(SEANCE_KEY) === todayKey(); } catch { return false; } }
+function setSeance(on) { try { on ? localStorage.setItem(SEANCE_KEY, todayKey()) : localStorage.removeItem(SEANCE_KEY); } catch {} }
+function nextInPlan() { return todayPlan().find(id => !playedToday(id)); }
+
+function streakDays() {
+  const days = new Set(scores.filter(s => s.at).map(s => dayKey(s.at)));
+  const d = new Date(); if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  let n = 0; while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+function renderToday() {
+  const plan = todayPlan(), next = nextInPlan(), done = plan.filter(playedToday).length;
+  try { const t = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); document.getElementById("today-date").textContent = t; } catch {}
+  const list = document.getElementById("today-list"); list.innerHTML = "";
+  for (const id of plan) {
+    const g = gameById(id), li = document.createElement("li");
+    li.className = "cat-" + catIndex(g) + (id === next ? " next" : "");
+    li.innerHTML = `<button type="button" aria-label="${g.name}${playedToday(id) ? ", fait" : ""}"><span class="icon" aria-hidden="true">${g.icon}</span><span class="tname">${g.name.replace(/[A-Za-zÀ-ÿ]{10,}/g, w => w.slice(0, Math.ceil(w.length / 2)) + "\u00AD" + w.slice(Math.ceil(w.length / 2)))}</span>${playedToday(id) ? '<span class="tcheck" aria-hidden="true">✓</span>' : ""}</button>`;
+    li.querySelector("button").addEventListener("click", () => { setSeance(true); go(id); });
+    list.appendChild(li);
+  }
+  const btn = document.getElementById("today-go"), note = document.getElementById("today-note"), recap = document.getElementById("today-recap");
+  btn.hidden = !next;
+  btn.textContent = done ? `Continuer la séance (${done}/5)` : "Commencer la séance";
+  note.textContent = next ? (done ? `Prochain jeu : ${gameById(next).name}.` : "5 jeux, environ 10 minutes.") : "Séance terminée. Bravo ! La prochaine t'attend demain.";
+  recap.hidden = !!next; recap.innerHTML = "";
+  if (!next) {
+    for (const id of plan) {
+      const g = gameById(id), today = scores.filter(s => s.game === id && dayKey(s.at) === todayKey());
+      const top = Math.max(...today.map(s => s.score)), before = scores.filter(s => s.game === id && dayKey(s.at) !== todayKey()).reduce((m, s) => Math.max(m, s.score), 0);
+      const row = document.createElement("div"); row.className = "rrow";
+      row.innerHTML = `<span>${g.name}</span><b class="num">${top}${top > before && before > 0 ? '<span class="tag">record !</span>' : ""}</b>`;
+      recap.appendChild(row);
+    }
+  }
+  const s = streakDays(), el = document.getElementById("streak");
+  el.hidden = s < 1;
+  el.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1c1 3 4 4.5 4 8.5A4 4 0 0 1 4 9.5C4 7 6 6.5 6 4c1.2.8 1.6 2 1.6 3C9 6 8.8 3 8 1Z" fill="var(--glow)"/></svg>${s} jour${s > 1 ? "s" : ""} d'affilée`;
+}
+
+// Forme : pour chaque jeu, moyenne des 3 dernières parties / moyenne des 3 premières, base 100.
+function formIndex(list) {
+  const byGame = {};
+  for (const s of list) if (typeof s.score === "number") (byGame[s.game] = byGame[s.game] || []).push(s);
+  const perCat = CAT_NAMES.map(() => []);
+  for (const [id, arr] of Object.entries(byGame)) {
+    const g = gameById(id); if (!g) continue;
+    arr.sort((a, b) => (a.at < b.at ? -1 : 1));
+    const mean = a => a.reduce((t, s) => t + s.score, 0) / a.length;
+    const base = Math.max(mean(arr.slice(0, 3)), 1), cur = mean(arr.slice(-3));
+    perCat[catIndex(g)].push(Math.max(30, Math.min(300, 100 * cur / base)));
+  }
+  const cats = perCat.map(a => a.length ? Math.round(a.reduce((t, v) => t + v, 0) / a.length) : null);
+  const have = cats.filter(v => v !== null);
+  return { cats, all: have.length ? Math.round(have.reduce((t, v) => t + v, 0) / have.length) : null };
+}
+function renderForm() {
+  const now = formIndex(scores), weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
+  const then = formIndex(scores.filter(s => s.at && s.at < weekAgo));
+  const grid = document.getElementById("form-grid"); grid.innerHTML = "";
+  CAT_NAMES.forEach((name, i) => {
+    const v = now.cats[i], p = then.cats[i], t = document.createElement("div");
+    t.className = "form-tile cat-" + i;
+    const delta = v !== null && p !== null && v !== p ? `<em class="${v > p ? "up" : "down"}">${v > p ? "+" : "−"}${Math.abs(v - p)} en 7 jours</em>` : `<em>${v === null ? "Pas encore joué" : "&nbsp;"}</em>`;
+    t.innerHTML = `<small>${name}</small><b class="num">${v === null ? "–" : v}</b><span class="bar"><i style="width:${v === null ? 0 : Math.min(100, v / 2)}%"></i></span>${delta}`;
+    grid.appendChild(t);
+  });
+  const all = document.getElementById("form-all");
+  all.innerHTML = now.all === null ? "" : `<b class="num">${now.all}</b><small>forme générale</small>`;
+}
+
+/* Sons : petits signaux synthétisés, coupables depuis l'accueil */
+const SND = (() => {
+  let ctx = null;
+  const on = () => { try { return localStorage.getItem("neurones-son") !== "off"; } catch { return true; } };
+  function tone(freq, t0, dur, type = "sine", vol = 0.12) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq; o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + t0;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function play(kind) {
+    if (!on()) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume();
+      if (kind === "good") { tone(880, 0, .12); tone(1320, .06, .14); }
+      else if (kind === "bad") { tone(180, 0, .22, "triangle", .16); if (navigator.vibrate) navigator.vibrate(40); }
+      else if (kind === "end") { [523, 659, 784].forEach((f, i) => tone(f, i * .11, .22)); }
+      else if (kind === "record") { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .1, .3)); tone(1319, .42, .5); }
+    } catch {}
+  }
+  function label() { const b = document.getElementById("sound-btn"); if (b) { b.textContent = on() ? "Son : activé" : "Son : coupé"; b.setAttribute("aria-pressed", on()); } }
+  document.getElementById("sound-btn").addEventListener("click", () => { try { localStorage.setItem("neurones-son", on() ? "off" : "on"); } catch {} label(); play("good"); });
+  label();
+  // Retours bonne / mauvaise réponse : on écoute la ligne d'état de chaque jeu.
+  const OWN_AUDIO = ["robot"];
+  let last = 0;
+  document.querySelectorAll("section[id] .status").forEach(el => {
+    const sec = el.closest("section[id]");
+    if (!sec || OWN_AUDIO.includes(sec.id)) return;
+    new MutationObserver(() => {
+      if (sec.hidden || Date.now() - last < 120) return;
+      const k = el.classList.contains("good") ? "good" : el.classList.contains("bad") ? "bad" : null;
+      if (k) { last = Date.now(); play(k); }
+    }).observe(el, { attributes: true, attributeFilter: ["class"] });
+  });
+  return { play };
+})();
+
+/* Écran d'avant-jeu */
+function gameStats(id) {
+  const list = scores.filter(s => s.game === id && typeof s.score === "number");
+  return { n: list.length, best: list.reduce((m, s) => Math.max(m, s.score), 0), last: list.length ? list[0].score : null };
+}
+function showIntro(id) {
+  closeIntro();
+  const g = gameById(id); if (!g) return;
+  const st = gameStats(id), plan = todayPlan(), inSeance = seanceOn() && plan.includes(id);
+  const box = document.createElement("div");
+  box.className = "intro cat-" + catIndex(g); box.id = "intro";
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "intro-title");
+  box.innerHTML = `<div class="intro-in">
+    <div class="topbar"><button class="back" type="button" data-act="home">← Accueil</button>${inSeance ? `<span class="session-tag">Séance du jour · ${plan.indexOf(id) + 1}/5</span>` : ""}</div>
+    <div class="intro-hero"><span class="icon" aria-hidden="true">${g.icon}</span><span class="skill">${g.skill}</span><h2 id="intro-title">${g.name}</h2><p class="lede">${g.desc}</p></div>
+    <ol class="intro-steps">${(HOWTO[id] || []).map(t => `<li><span>${t}</span></li>`).join("")}</ol>
+    <div class="intro-best">
+      <div class="stat"><small>Record</small><b class="num">${st.n ? st.best : "–"}</b></div>
+      <div class="stat"><small>Dernière</small><b class="num">${st.last === null ? "–" : st.last}</b></div>
+      <div class="stat"><small>Parties</small><b class="num">${st.n}</b></div>
+    </div>
+    <div class="actions"><button class="btn" type="button" data-act="play">Jouer</button></div>
+  </div>`;
+  box.addEventListener("click", e => {
+    const a = e.target.closest("[data-act]"); if (!a) return;
+    if (a.dataset.act === "home") { closeIntro(); go("home"); return; }
+    closeIntro();
+    const sec = document.getElementById(id), start = sec && sec.querySelector('button[id$="-start"]');
+    if (start && !start.closest("[hidden]")) start.click();
+    window.scrollTo(0, 0);
+  });
+  document.body.appendChild(box);
+  box.querySelector('[data-act="play"]').focus({ preventScroll: true });
+}
+function closeIntro() { const b = document.getElementById("intro"); if (b) b.remove(); }
+function afterShow() {
+  const h = location.hash.slice(1);
+  if (gameById(h)) showIntro(h); else { closeIntro(); if (seanceOn() && !nextInPlan()) setSeance(false); renderHome(); }
+}
+window.addEventListener("hashchange", afterShow);
+
+/* Fin de partie : comparaison avec tes parties précédentes, et enchaînement de la séance */
+const _addScore = addScore;
+addScore = async function (entry) {
+  const prev = scores.filter(s => s.game === entry.game && typeof s.score === "number");
+  const p = _addScore(entry);
+  try { enrichEnd(entry, prev); } catch (e) { console.error(e); }
+  return p;
+};
+function enrichEnd(entry, prev) {
+  const sec = document.getElementById(entry.game); if (!sec) return;
+  const panel = sec.querySelector('.panel[id$="-end"]'); if (!panel) return;
+  panel.querySelector(".endx")?.remove();
+  panel.querySelectorAll("[data-seance]").forEach(el => { el.classList.remove("secondary"); delete el.dataset.seance; });
+  const best = prev.reduce((m, s) => Math.max(m, s.score), 0);
+  const last5 = prev.slice(0, 5), avg = last5.length ? Math.round(last5.reduce((t, s) => t + s.score, 0) / last5.length) : null;
+  const rank = prev.filter(s => s.score > entry.score).length + 1;
+  const isRecord = prev.length > 0 && entry.score > best;
+  const x = document.createElement("div"); x.className = "endx";
+  x.innerHTML = prev.length ? `<div class="cmp">
+      <div><small>Ancien record</small><b class="num">${best}</b></div>
+      <div><small>Moyenne récente</small><b class="num">${avg}</b></div>
+      <div><small>Classement</small><b class="num">${rank}<sup>${rank === 1 ? "re" : "e"}</sup>/${prev.length + 1}</b></div>
+    </div>` : `<p class="note">Première partie : ton score sert de point de départ.</p>`;
+  const plan = todayPlan();
+  if (seanceOn() && plan.includes(entry.game)) {
+    const next = nextInPlan(), done = plan.filter(playedToday).length;
+    const line = document.createElement("p"); line.className = "seance";
+    line.textContent = next ? `Séance du jour : ${done}/5 jeux faits.` : "Séance du jour terminée !";
+    const b = document.createElement("button"); b.className = "btn"; b.type = "button";
+    b.textContent = next ? `Jeu suivant : ${gameById(next).name}` : "Voir le bilan";
+    b.addEventListener("click", () => go(next || "home"));
+    const w = document.createElement("div"); w.className = "actions"; w.appendChild(b);
+    x.append(line, w);
+    panel.querySelectorAll(":scope > .actions .btn:not(.secondary)").forEach(el => { el.classList.add("secondary"); el.dataset.seance = "1"; });
+  }
+  const acts = panel.querySelector(":scope > .actions");
+  panel.insertBefore(x, acts || null);
+  panel.classList.toggle("recorded", isRecord);
+  const big = panel.querySelector(".big");
+  if (big && big.textContent.trim() === String(entry.score) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const target = entry.score, t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 700); big.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); else big.textContent = target; };
+    requestAnimationFrame(step);
+  }
+  SND.play(isRecord ? "record" : "end");
+}
+
+document.getElementById("today-go").addEventListener("click", () => { setSeance(true); const n = nextInPlan(); if (n) go(n); });
+
+
 renderHome();
 show();
+afterShow();
 initStore();
 </script>
 
