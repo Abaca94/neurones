@@ -4057,10 +4057,10 @@ const X = (() => {
   function trySnap(pc) {
     const p = st.puz, c = cur(pc);
     // une pièce identique peut prendre la place d'une autre
-    const free = p.pieces.filter(o => !o.slotTaken && o.slot.id === c.id);
+    const free = p.pieces.filter(o => !o.slot.taken && o.slot.id === c.id);
     for (const o of free) {
       if (Math.hypot(pc.cx - o.slot.cx, pc.cy - o.slot.cy) < .6) {
-        o.slotTaken = true;
+        o.slot.taken = true;
         if (o !== pc) { const s = pc.slot; pc.slot = o.slot; o.slot = s; if (p.hintPc === o) p.hintPc = pc; }
         pc.cx = pc.slot.cx; pc.cy = pc.slot.cy; pc.locked = true; placeEl(pc);
         pc.el.classList.remove("sel"); pc.el.classList.add("set"); pc.el.style.zIndex = 2;
@@ -4071,6 +4071,9 @@ const X = (() => {
         return true;
       }
     }
+    // bonne place mais mauvais sens : on le dit au lieu de rester muet
+    const near = p.pieces.find(o => !o.slot.taken && o.slot.id !== c.id && Math.hypot(pc.cx - o.slot.cx, pc.cy - o.slot.cy) < .6 && [0, 1, 2, 3].some(k => rot(pc.base, k).id === o.slot.id));
+    if (near) say("Bonne place ! Tourne la pièce avec ⟲ ou ⟳ pour la mettre dans le bon sens.");
     return false;
   }
   function rotate(dir) {
@@ -4090,9 +4093,11 @@ const X = (() => {
     const cost = Math.round(p.pool * (p.hints ? .12 : .6) / 10) * 10;
     p.hints++; st.hints++; st.score = Math.max(0, st.score - cost); float("−" + cost, "loss");
     p.hintPc = pc; select(pc);
+    // le conseil met aussi la pièce dans le bon sens (sans compter de rotation)
+    for (let k = 0; k < 4; k++) if (rot(pc.base, pc.k + k).id === pc.slot.id) { pc.k += k; placeEl(pc); break; }
     const g = $("x-hintg"); g.innerHTML = "";
     g.appendChild(el("path", { d: outline(pc.slot.qs, pc.slot.ox, pc.slot.oy), class: "xhint" }));
-    say("Le contour pointillé montre où va la pièce choisie.");
+    say("La pièce est tournée dans le bon sens : glisse-la dans le contour pointillé.");
     paint();
   }
   function bindDrag(pc) {
