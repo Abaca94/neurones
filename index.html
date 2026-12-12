@@ -656,6 +656,10 @@ button.game:active { transform: scale(0.985); }
 .obonus b { font: 800 2.2rem var(--font-display); color: var(--fg); }
 .obox .mcount { z-index: 3; }
 @media (max-width: 420px) { .ocol { width: 44%; } .otip { font-size: .66rem; padding: 5px 6px; } }
+/* Poissons gourmands, Coup de volant */
+.cvwrap { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--tile); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.cvwrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 10 / 7; cursor: pointer; }
+#rv-pad .btn { padding-block: 16px; }
 .sync-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .sync-row input { flex: 1 1 200px; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; }
 .sync-row .btn { flex: 0 0 auto; }
@@ -1440,6 +1444,61 @@ button.game:active { transform: scale(0.985); }
     </div>
   </section>
 
+  <section id="carpe" hidden style="display:flex;flex-direction:column;gap:14px">
+    <div class="topbar">
+      <button class="back" id="kp-back" type="button">← Accueil</button>
+      <span class="eyebrow">Attention partagée</span>
+    </div>
+    <h2>Poissons gourmands</h2>
+    <div class="stats">
+      <div class="stat"><small>Étang</small><b class="num" id="kp-pond">1/5</b></div>
+      <div class="stat"><small>Boulettes</small><b class="num" id="kp-left">–</b></div>
+      <div class="stat"><small>Score</small><b class="num" id="kp-score">0</b></div>
+    </div>
+    <div class="cvwrap"><canvas id="kp-cv" width="800" height="560" aria-label="Étang : touche chaque poisson une seule fois"></canvas></div>
+    <p class="status" id="kp-status" aria-live="polite">Nourris chaque poisson une seule fois. Ils bougent : retiens bien lesquels ont déjà mangé.</p>
+    <div class="actions" id="kp-start-wrap"><button class="btn" id="kp-start" type="button">Commencer</button></div>
+    <div class="panel" id="kp-end" hidden>
+      <span class="eyebrow">Partie terminée</span>
+      <div class="big num" id="kp-final">0</div>
+      <p id="kp-end-detail"></p>
+      <p class="record" id="kp-end-record" hidden>Nouveau record !</p>
+      <div class="actions">
+        <button class="btn" id="kp-again" type="button">Rejouer</button>
+        <button class="btn secondary" id="kp-home" type="button">Accueil</button>
+      </div>
+    </div>
+  </section>
+  <section id="route" hidden style="display:flex;flex-direction:column;gap:14px">
+    <div class="topbar">
+      <button class="back" id="rv-back" type="button">← Accueil</button>
+      <span class="eyebrow">Rapidité · traitement de l'information</span>
+    </div>
+    <h2>Coup de volant</h2>
+    <div class="stats">
+      <div class="stat"><small>Vitesse</small><b class="num" id="rv-speed">0</b></div>
+      <div class="stat"><small>Moyenne</small><b class="num" id="rv-avg">0</b></div>
+      <div class="stat"><small>Temps</small><b class="num" id="rv-time">90</b></div>
+    </div>
+    <div class="cvwrap"><canvas id="rv-cv" width="800" height="560" aria-label="Route à trois voies"></canvas></div>
+    <p class="status" id="rv-status" aria-live="polite">Change de voie pour éviter les obstacles annoncés par le panneau, et les autres pilotes.</p>
+    <div class="answers" id="rv-pad">
+      <button class="btn secondary" type="button" data-d="-1">← Gauche</button>
+      <button class="btn secondary" type="button" data-d="1">Droite →</button>
+    </div>
+    <p class="kbd">Au clavier : ← et → (ou A et D). Tu peux aussi toucher la moitié gauche ou droite de la route.</p>
+    <div class="actions" id="rv-start-wrap"><button class="btn" id="rv-start" type="button">Commencer</button></div>
+    <div class="panel" id="rv-end" hidden>
+      <span class="eyebrow">Arrivée</span>
+      <div class="big num" id="rv-final">0</div>
+      <p id="rv-end-detail"></p>
+      <p class="record" id="rv-end-record" hidden>Nouveau record !</p>
+      <div class="actions">
+        <button class="btn" id="rv-again" type="button">Rejouer</button>
+        <button class="btn secondary" id="rv-home" type="button">Accueil</button>
+      </div>
+    </div>
+  </section>
   <section id="vapeur" hidden style="display:flex;flex-direction:column;gap:18px">
     <div class="topbar">
       <button class="back" id="v-back" type="button">← Accueil</button>
@@ -1507,6 +1566,10 @@ const GAMES = [
     icon: '<svg viewBox="0 0 26 26"><g fill="var(--muted)" opacity=".55"><path d="M3 5l4 2-4 2 1-2z"/><path d="M3 17l4 2-4 2 1-2z"/></g><path d="M9 13l8-4-2 4 2 4z" fill="var(--accent)"/><g fill="var(--muted)" opacity=".55"><path d="M19 5l4 2-4 2 1-2z"/><path d="M19 17l4 2-4 2 1-2z"/></g></svg>' },
   { id: "duo", name: "Chiffre ou lettre", skill: "Adaptabilité · passage d'une tâche à l'autre", desc: "En haut, le chiffre est-il pair ? En bas, la lettre est-elle une voyelle ?", ready: true,
     icon: '<svg viewBox="0 0 26 26"><rect x="6" y="1" width="14" height="11" rx="2.5" fill="var(--surface)" stroke="var(--muted)"/><rect x="6" y="14" width="14" height="11" rx="2.5" fill="var(--surface)" stroke="var(--muted)"/><text x="13" y="9.6" text-anchor="middle" font-size="7.5" font-weight="800" fill="#e39b12" font-family="system-ui,sans-serif">4E</text></svg>' },
+  { id: "carpe", name: "Poissons gourmands", skill: "Attention · attention partagée", desc: "Nourris chaque poisson de l'étang une seule fois, même quand ils se mélangent.", ready: true,
+    icon: '<svg viewBox="0 0 26 26"><path d="M5 13l-4-4v8z" fill="#f2a03d"/><ellipse cx="13" cy="13" rx="9" ry="4.6" fill="#f2a03d"/><circle cx="19" cy="11.6" r="1" fill="#2a1d14"/><circle cx="21" cy="20" r="2.2" fill="#f39a2b"/></svg>' },
+  { id: "route", name: "Coup de volant", skill: "Rapidité · traitement de l'information", desc: "Change de voie à temps pour éviter les obstacles et garder ta vitesse.", ready: true,
+    icon: '<svg viewBox="0 0 26 26"><path d="M9 2L3 24M17 2l6 22" stroke="var(--muted)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M13 4v3M13 11v4M13 19v4" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/><rect x="14.5" y="17" width="6" height="5" rx="1.5" fill="#d03340"/></svg>' },
   { id: "encre", name: "Sens ou encre", skill: "Adaptabilité · inhibition", desc: "Le mot de gauche nomme-t-il la couleur de l'encre à droite ?", ready: true,
     icon: '<svg viewBox="0 0 26 26"><rect x="1" y="7" width="11" height="12" rx="2.5" fill="var(--surface)" stroke="var(--muted)"/><rect x="14" y="7" width="11" height="12" rx="2.5" fill="var(--surface)" stroke="var(--muted)"/><rect x="3.5" y="12" width="6" height="2.4" rx="1.2" fill="var(--fg)"/><rect x="16.5" y="12" width="6" height="2.4" rx="1.2" fill="#e53935"/></svg>' },
   { id: "chance", name: "Tour de chance", skill: "Maths · probabilités", desc: "Ajoute des cartes sur la table pour obtenir exactement les chances demandées.", ready: true,
@@ -1717,7 +1780,7 @@ function renderTrend() {
 function go(view) { location.hash = view === "home" ? "" : view; show(); }
 function show() {
   const h = location.hash.slice(1);
-  const VIEWS = ["grille", "vapeur", "trains", "courant", "pierre", "tableau", "tournee", "pli", "motif", "unique", "plein", "voisins", "fil", "vol", "encre", "pluie", "robot", "marq", "semis", "echo", "monte", "chance", "duo"];
+  const VIEWS = ["grille", "vapeur", "trains", "courant", "pierre", "tableau", "tournee", "pli", "motif", "unique", "plein", "voisins", "fil", "vol", "encre", "pluie", "robot", "marq", "semis", "echo", "monte", "chance", "duo", "carpe", "route"];
   const v = VIEWS.includes(h) ? h : "home";
   for (const id of ["home", ...VIEWS]) document.getElementById(id).hidden = id !== v;
   if (v === "courant") C.reset(); else C.stop();
@@ -1740,6 +1803,8 @@ function show() {
   if (v === "monte") H.reset(); else H.stop();
   if (v === "chance") N.reset(); else N.stop();
   if (v === "duo") Z.reset(); else Z.stop();
+  if (v === "carpe") O.reset(); else O.stop();
+  if (v === "route") E.reset(); else E.stop();
   if (v === "trains") T.reset(); else T.stop();
   if (v === "grille") G.reset(); else G.stop();
   if (v === "vapeur") V.reset(); else V.stop();
@@ -5172,6 +5237,395 @@ const Z = (() => {
   return { reset, stop, _st: () => st };
 })();
 
+/* ---------- Poissons gourmands ---------- */
+const O = (() => {
+  const $ = id => document.getElementById(id);
+  const cv = $("kp-cv"), g = cv.getContext("2d");
+  const W = 800, H = 560, PONDS = 5;
+  // Points : 100, 200, 300… par poisson nourri d'affilée dans l'étang ; une erreur ne rapporte rien et
+  // le poisson juste suivant vaut autant que le précédent. Bonus étang complet (estimé d'après l'aide officielle ×10).
+  const BONUS = [500, 1000, 2000, 3000, 5000];
+  const THEMES = [
+    { water: "#6aa883", ring: "#5a9673", fish: "#f2a03d", spot: "#fff0d2", plant: "#3f7a55", pad: "#a7d38c" },
+    { water: "#33b5b1", ring: "#28a19d", fish: "#f6b13a", spot: "#fff3cf", plant: "#1f7d7a", pad: "#7fe0d4" },
+    { water: "#2f7a66", ring: "#296d5b", fish: "#ea6f5d", spot: "#ffe1d8", plant: "#1d5c4c", pad: "#3fd1a8" },
+    { water: "#2c7bbd", ring: "#256ca8", fish: "#f5a738", spot: "#fff0cc", plant: "#1c5584", pad: "#6cc0ec" },
+    { water: "#1f417d", ring: "#1a386d", fish: "#7cc6f4", spot: "#e8f7ff", plant: "#142c58", pad: "#2d63ad" }];
+  let st = null, run = 0, raf = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const snd = k => { try { if (typeof SND !== "undefined") SND.play(k); } catch {} };
+  function say(t, cls = "") { const s = $("kp-status"); s.textContent = t; s.className = "status " + cls; }
+  function paint() {
+    $("kp-pond").textContent = `${Math.min(st.pond + 1, PONDS)}/${PONDS}`;
+    $("kp-left").textContent = st.phase === "play" || st.phase === "after" ? st.pellets : "–";
+    $("kp-score").textContent = st.score;
+  }
+  function makeDecor() {
+    const pads = [], plants = [];
+    for (let i = 0; i < 4; i++) pads.push({ x: rnd(80, W - 80), y: rnd(70, H - 150), r: rnd(32, 52), a: rnd(0, 6.28) });
+    for (let i = 0; i < 4; i++) plants.push({ x: i % 2 ? W - rnd(0, 30) : rnd(0, 30), y: i < 2 ? rnd(40, 160) : rnd(330, 470), s: rnd(.8, 1.2), f: i % 2 ? -1 : 1 });
+    return { pads, plants };
+  }
+  function newPond() {
+    const n = st.counts[st.pond], speed = 46 + 9 * st.pond;
+    st.fish = [];
+    for (let i = 0; i < n; i++) st.fish.push({ x: rnd(80, W - 80), y: rnd(70, H - 140), a: rnd(0, 6.28), turn: 0, v: speed * rnd(.8, 1.2), fed: false, wig: rnd(0, 6), mark: null });
+    st.shadows = [];
+    for (let i = 0; i < Math.min(st.pond, 3); i++) st.shadows.push({ x: rnd(60, W - 60), y: rnd(60, H - 140), a: rnd(0, 6.28), turn: 0, v: speed * .7, wig: 0 });
+    st.flies = [0, 1].map(() => ({ x: rnd(0, W), y: rnd(0, H - 120), a: rnd(0, 6.28), t: rnd(0, 3) }));
+    st.decor = makeDecor();
+    st.pellets = n; st.streak = 0; st.hold = false; st.wrongHere = 0;
+    st.refill = 650 + 110 * st.pond; st.readyAt = 0; st.shake = 0; st.shots = []; st.pops = [];
+    st.phase = "intro"; st.introUntil = performance.now() + 1700;
+    paint();
+  }
+  function steer(f, dt) {
+    f.turn += rnd(-2.2, 2.2) * dt; f.turn = Math.max(-1.1, Math.min(1.1, f.turn * 0.985));
+    const m = 60, cx = W / 2 - f.x, cy = (H - 90) / 2 - f.y;
+    if (f.x < m || f.x > W - m || f.y < m || f.y > H - 130) {
+      const want = Math.atan2(cy, cx); let d = want - f.a; d = Math.atan2(Math.sin(d), Math.cos(d)); f.turn += d * 3 * dt;
+    }
+    f.a += f.turn * dt; f.x += Math.cos(f.a) * f.v * dt; f.y += Math.sin(f.a) * f.v * dt; f.wig += dt * 8;
+  }
+  function drawFish(f, col, spot, alpha = 1) {
+    g.save(); g.globalAlpha = alpha; g.translate(f.x, f.y); g.rotate(f.a);
+    const w = Math.sin(f.wig) * .35;
+    g.fillStyle = col;
+    g.beginPath(); g.moveTo(-26, 0); g.lineTo(-48, -14 + w * 10); g.quadraticCurveTo(-42, 0, -48, 14 + w * 10); g.closePath(); g.fill();
+    g.beginPath(); g.ellipse(4, -12, 11, 5, -.5, 0, 6.28); g.ellipse(4, 12, 11, 5, .5, 0, 6.28); g.fill();
+    g.beginPath(); g.ellipse(0, 0, 32, 13, 0, 0, 6.28); g.fill();
+    if (spot) { g.fillStyle = spot; g.globalAlpha = alpha * .8;
+      g.beginPath(); g.ellipse(-6, -3, 6, 3, .3, 0, 6.28); g.ellipse(9, 4, 5, 2.5, -.2, 0, 6.28); g.ellipse(-16, 3, 4, 2, 0, 0, 6.28); g.fill();
+      g.globalAlpha = alpha; g.fillStyle = "#2a1d14";
+      g.beginPath(); g.arc(24, -7, 2.6, 0, 6.28); g.arc(24, 7, 2.6, 0, 6.28); g.fill(); }
+    g.restore();
+  }
+  function drawScene(now) {
+    const th = THEMES[Math.min(st.pond, PONDS - 1)];
+    g.fillStyle = th.water; g.fillRect(0, 0, W, H);
+    g.fillStyle = th.ring; for (const p of st.decor.pads) { g.beginPath(); g.arc(p.x + 8, p.y + 10, p.r * 1.4, 0, 6.28); g.fill(); }
+    for (const s of st.shadows) drawFish(s, "#102a2a", null, .35);
+    g.fillStyle = th.pad;
+    for (const p of st.decor.pads) { g.beginPath(); g.moveTo(p.x, p.y); g.arc(p.x, p.y, p.r, p.a + .5, p.a + 6.28 - .1); g.closePath(); g.fill(); }
+    for (const f of st.fish) drawFish(f, th.fish, th.spot);
+    // plantes au bord, par-dessus les poissons
+    g.fillStyle = th.plant;
+    for (const p of st.decor.plants) for (let k = 0; k < 6; k++) {
+      g.beginPath(); g.ellipse(p.x + p.f * (14 + k * 16) * p.s, p.y + Math.sin(k) * 12, 22 * p.s, 8 * p.s, p.f * (.4 + k * .1), 0, 6.28); g.fill(); }
+    // libellules
+    g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2;
+    for (const d of st.flies) { g.save(); g.translate(d.x, d.y); g.rotate(d.a);
+      g.fillStyle = "rgba(255,255,255,.45)"; g.beginPath(); g.ellipse(0, -9, 4, 11, .3, 0, 6.28); g.ellipse(0, 9, 4, 11, -.3, 0, 6.28); g.fill();
+      g.fillStyle = "#c0565a"; g.fillRect(-12, -1.5, 22, 3); g.restore(); }
+    // boulettes lancées
+    for (const s of st.shots) { const k = Math.min(1, (now - s.t) / 220);
+      g.fillStyle = "#f39a2b"; g.beginPath(); g.arc(W / 2 + (s.x - W / 2) * k, H - 50 + (s.y - H + 50) * k, 9 - 3 * k, 0, 6.28); g.fill(); }
+    // bulles ✓ ✗ –
+    for (const p of st.pops) {
+      const f = p.f, age = now - p.t, k = Math.min(1, age / 150);
+      g.save(); g.translate(f.x, f.y - 46); g.scale(k, k);
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(0, 0, 18, 0, 6.28); g.moveTo(-6, 15); g.lineTo(0, 26); g.lineTo(6, 15); g.fill();
+      g.lineWidth = 4.5; g.lineCap = "round"; g.strokeStyle = p.k === "ok" ? "#2fa35f" : "#ef6a2c"; g.beginPath();
+      if (p.k === "ok") { g.moveTo(-8, 1); g.lineTo(-2, 7); g.lineTo(9, -6); }
+      else if (p.k === "bad") { g.moveTo(-7, -7); g.lineTo(7, 7); g.moveTo(7, -7); g.lineTo(-7, 7); }
+      else { g.moveTo(-8, 0); g.lineTo(8, 0); }
+      g.stroke(); g.restore();
+      if (p.pts) { g.fillStyle = "#fff"; g.font = "700 20px system-ui, sans-serif"; g.textAlign = "center"; g.globalAlpha = Math.max(0, 1 - age / 900); g.fillText("+" + p.pts, f.x, f.y - 76 - age / 40); g.globalAlpha = 1; }
+    }
+    // mangeoire : dôme, recharge en camembert, rangée de boulettes
+    const sh = now - st.shake < 300 ? Math.sin((now - st.shake) / 18) * 6 : 0;
+    const fx = W / 2 + sh, fy = H - 50;
+    g.fillStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.arc(fx, fy, 50, Math.PI, 0); g.lineTo(fx + 50, H); g.lineTo(fx - 50, H); g.fill();
+    if (st.phase === "play") {
+      const k = Math.min(1, (now - (st.readyAt - st.refill)) / st.refill);
+      g.fillStyle = "#f39a2b";
+      if (k >= 1) { g.strokeStyle = "#fff"; g.lineWidth = 5; g.beginPath(); g.arc(fx, fy, 24, 0, 6.28); g.fill(); g.stroke(); }
+      else { g.beginPath(); g.moveTo(fx, fy); g.arc(fx, fy, 22, -Math.PI / 2, -Math.PI / 2 + 6.28 * k); g.closePath(); g.fill(); }
+    }
+    const n = st.counts[st.pond] || 0, gap = 20, x0 = W / 2 - (n - 1) * gap / 2;
+    g.fillStyle = "rgba(255,255,255,.22)"; g.fillRect(x0 - 16, H - 16, (n - 1) * gap + 32, 16);
+    for (let i = 0; i < n; i++) { g.fillStyle = i < st.pellets ? "#fff" : "rgba(255,255,255,.3)"; g.beginPath(); g.arc(x0 + i * gap, H - 8, 5, 0, 6.28); g.fill(); }
+    if (st.phase === "intro") {
+      g.fillStyle = th.water; g.globalAlpha = .93; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+      g.fillStyle = "#fff"; g.textAlign = "center";
+      g.font = "300 46px system-ui, sans-serif"; g.fillText(`Étang ${st.pond + 1} sur ${PONDS}`, W / 2, H / 2 - 14);
+      g.font = "700 28px system-ui, sans-serif"; g.fillText(`${st.counts[st.pond]} poissons`, W / 2, H / 2 + 34);
+    }
+    if (st.banner && now < st.banner.until) {
+      g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(0, H / 2 - 50, W, 100);
+      g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "700 32px system-ui, sans-serif"; g.fillText(st.banner.text, W / 2, H / 2 + 11);
+    }
+  }
+  function loop(now) {
+    if (!st || st.phase === "idle" || st.phase === "over") return;
+    const my = run;
+    const dt = Math.min(.05, (now - (st.last || now)) / 1000); st.last = now;
+    if (st.phase === "intro" && now >= st.introUntil) { st.phase = "play"; st.readyAt = now; say(""); paint(); }
+    if (st.phase !== "intro") for (const f of [...st.fish, ...st.shadows]) steer(f, st.phase === "after" ? dt * .4 : dt);
+    for (const d of st.flies) { d.t += dt; if (d.t > 2.5) { d.t = 0; d.a = rnd(0, 6.28); } d.x = (d.x + Math.cos(d.a) * 40 * dt + W) % W; d.y = Math.max(20, Math.min(H - 120, d.y + Math.sin(d.a) * 40 * dt)); }
+    st.shots = st.shots.filter(s => now - s.t < 230);
+    st.pops = st.pops.filter(p => now - p.t < (p.k === "miss" ? 1600 : 900));
+    drawScene(now);
+    if (my === run) raf = requestAnimationFrame(loop);
+  }
+  function tap(e) {
+    if (!st || st.phase !== "play") return;
+    e.preventDefault();
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+    let best = null, bd = 46;
+    for (const f of st.fish) { const d = Math.hypot(f.x - x, f.y - y); if (d < bd) { bd = d; best = f; } }
+    if (!best) return;
+    const now = performance.now();
+    if (now < st.readyAt) { st.shake = now; return; }
+    st.pellets--; st.readyAt = now + st.refill; st.shots.push({ x: best.x, y: best.y, t: now });
+    if (!best.fed) {
+      best.fed = true;
+      if (st.hold) st.hold = false; else st.streak++;
+      const pts = 100 * Math.max(1, st.streak);
+      st.score += pts; st.fedTotal++;
+      st.pops.push({ f: best, k: "ok", t: now, pts }); snd("good");
+    } else {
+      st.wrong++; st.wrongHere++; st.hold = true;
+      st.pops.push({ f: best, k: "bad", t: now }); snd("bad");
+      say("Celui-là avait déjà mangé.", "bad");
+    }
+    paint();
+    if (st.pellets <= 0) endPond();
+  }
+  async function endPond() {
+    const my = run; st.phase = "after";
+    await new Promise(r => setTimeout(r, 500)); if (my !== run) return;
+    const now = performance.now();
+    const hungry = st.fish.filter(f => !f.fed);
+    for (const f of hungry) st.pops.push({ f, k: "miss", t: now });
+    st.missed += hungry.length;
+    if (!hungry.length) { const b = BONUS[st.pond]; st.score += b; st.banner = { text: `Tous nourris ! Bonus +${b}`, until: now + 1500 }; snd("end"); }
+    else say(`${hungry.length} poisson${hungry.length > 1 ? "s n'ont" : " n'a"} pas mangé.`);
+    paint();
+    await new Promise(r => setTimeout(r, 1700)); if (my !== run) return;
+    const n = st.counts[st.pond];
+    st.pond++;
+    if (st.pond >= PONDS) return end();
+    st.counts[st.pond] = hungry.length || st.wrongHere ? Math.max(6, n - 2) : n;
+    newPond();
+  }
+  function end() {
+    st.phase = "over"; cancelAnimationFrame(raf);
+    const prevBest = bestFor("carpe");
+    $("kp-final").textContent = st.score;
+    $("kp-end-detail").textContent = `${st.fedTotal} poissons nourris${st.wrong ? `, ${st.wrong} erreur${st.wrong > 1 ? "s" : ""}` : ""}${st.missed ? `, ${st.missed} oublié${st.missed > 1 ? "s" : ""}` : ""}.`;
+    $("kp-end-record").hidden = !(st.score > prevBest && st.score > 0);
+    $("kp-end").hidden = false; say("");
+    addScore({ game: "carpe", score: st.score, correct: st.fedTotal, at: new Date().toISOString() });
+  }
+  function reset() {
+    run++; cancelAnimationFrame(raf);
+    st = { phase: "idle", pond: 0, counts: [12], score: 0, fedTotal: 0, wrong: 0, missed: 0, fish: [], shadows: [], flies: [], pops: [], shots: [], pellets: 12, decor: { pads: [], plants: [] } };
+    newPond(); st.phase = "idle"; drawScene(performance.now()); paint();
+    $("kp-start-wrap").hidden = false; $("kp-end").hidden = true;
+    say("Nourris chaque poisson une seule fois. Ils bougent : retiens bien lesquels ont déjà mangé.");
+  }
+  function stop() { run++; cancelAnimationFrame(raf); if (st) st.phase = "idle"; }
+  function start() {
+    reset(); $("kp-start-wrap").hidden = true; say("");
+    newPond(); st.last = 0; raf = requestAnimationFrame(loop);
+  }
+  cv.addEventListener("pointerdown", tap);
+  $("kp-start").addEventListener("click", start);
+  $("kp-again").addEventListener("click", start);
+  $("kp-home").addEventListener("click", () => go("home"));
+  $("kp-back").addEventListener("click", () => go("home"));
+  return { reset, stop, _st: () => st };
+})();
+
+/* ---------- Coup de volant ---------- */
+const E = (() => {
+  const $ = id => document.getElementById(id);
+  const cv = $("rv-cv"), g = cv.getContext("2d");
+  const W = 800, H = 560, HOR = 215, Z0 = 3, ZMAX = 170, DUR = 90;
+  // Score = vitesse moyenne × 1000, arrondi à la dizaine (comme l'original).
+  // Virevoltant ou autre pilote percuté : vitesse à 0. Cailloux : freine fort tant qu'on roule dessus.
+  const VMAX = 105, KART_V = 34;
+  let st = null, run = 0, raf = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const snd = k => { try { if (typeof SND !== "undefined") SND.play(k); } catch {} };
+  function say(t, cls = "") { const s = $("rv-status"); s.textContent = t; s.className = "status " + cls; }
+  const curveAt = d => Math.sin(d / 260) * 0.9 + Math.sin(d / 97) * 0.35;      // virages selon la distance
+  const hillAt = d => Math.sin(d / 180) * 0.5;
+  function proj(z) { // z = mètres devant la caméra
+    const s = Z0 / z, y = HOR + (H - HOR) * s;
+    const bend = (curveAt(st.dist + z) - curveAt(st.dist)) * (1 - s) * 420 * (1 - s);
+    return { y, s, cx: W / 2 + bend - st.px * 260 * s * 0, half: 430 * s };
+  }
+  function laneX(p, lane) { return p.cx + (lane - 1) * p.half * 2 / 3; }
+  function paint() {
+    $("rv-speed").textContent = Math.round(st.v);
+    $("rv-avg").textContent = Math.round(st.t > 0 ? st.sum / st.t : 0);
+    $("rv-time").textContent = Math.max(0, Math.ceil(DUR - st.t));
+  }
+  function spawn() {
+    const lanes = [0, 1, 2];
+    const prev = st.objs.filter(o => o.z > ZMAX - 40);
+    if (prev.length) return;
+    const signBusy = st.objs.some(o => o.sign && o.z > Z0);
+    let type = Math.random();
+    type = signBusy ? "kart" : type < 0.42 ? "weed" : type < 0.72 ? "rough" : "kart";
+    const lane = lanes[Math.floor(Math.random() * 3)];
+    const o = { type, lane, z: ZMAX, sign: type !== "kart", len: type === "rough" ? 22 : 2, hit: false, passed: false, spin: 0 };
+    if (type === "weed") o.drift = 0;
+    st.objs.push(o);
+  }
+  function drawSign(o) {
+    const x = W / 2 - 90, y = 18, w = 180, h = 120;
+    g.fillStyle = "#fff"; g.strokeStyle = "#1d1d1d"; g.lineWidth = 6;
+    g.beginPath(); g.roundRect(x, y, w, h, 16); g.fill(); g.stroke();
+    g.strokeStyle = "#8a8a8a"; g.lineWidth = 5; g.setLineDash([16, 10]);
+    for (const k of [1, 2]) { g.beginPath(); g.moveTo(x + w * k / 3, y + 16); g.lineTo(x + w * k / 3, y + h - 16); g.stroke(); }
+    g.setLineDash([]);
+    const cx = x + w * (o.lane + 0.5) / 3, cy = y + h / 2;
+    g.strokeStyle = "#111"; g.lineWidth = 7; g.lineCap = "round"; g.beginPath();
+    if (o.type === "weed") { g.moveTo(cx - 13, cy - 13); g.lineTo(cx + 13, cy + 13); g.moveTo(cx + 13, cy - 13); g.lineTo(cx - 13, cy + 13); }
+    else { g.moveTo(cx - 14, cy - 18); g.lineTo(cx + 14, cy - 18); g.moveTo(cx, cy - 18); g.lineTo(cx, cy + 22); }
+    g.stroke(); g.lineCap = "butt";
+  }
+  function drawKart(x, y, s, body, me) {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    g.fillStyle = "#2a2a2a"; g.fillRect(-78, -34, 30, 44); g.fillRect(48, -34, 30, 44);
+    g.fillStyle = body; g.beginPath(); g.roundRect(-56, -40, 112, 50, 14); g.fill();
+    g.fillStyle = "#f3d7c8"; g.beginPath(); g.ellipse(0, -62, 30, 30, 0, 0, 6.28); g.fill();
+    g.fillStyle = me ? "#4e5bd8" : "#ffffff"; g.beginPath(); g.ellipse(0, -72, 30, 24, 0, Math.PI, 0); g.fill();
+    if (me) { g.fillStyle = "#fff"; g.beginPath(); g.arc(0, -10, 22, 0, 6.28); g.fill(); g.fillStyle = "#222"; g.font = "700 22px system-ui, sans-serif"; g.textAlign = "center"; g.fillText(Math.round(st.v), 0, -2); }
+    g.restore();
+  }
+  function draw(now) {
+    // ciel, collines lointaines
+    const sky = g.createLinearGradient(0, 0, 0, HOR); sky.addColorStop(0, "#bdeee0"); sky.addColorStop(1, "#e9f7e8");
+    g.fillStyle = sky; g.fillRect(0, 0, W, HOR);
+    const par = (curveAt(st.dist) * 160) % W;
+    g.fillStyle = "#c97a4a";
+    for (let k = -1; k < 3; k++) { const bx = k * 420 - par; g.beginPath(); g.moveTo(bx + 60, HOR); g.lineTo(bx + 90, HOR - 50); g.lineTo(bx + 170, HOR - 54); g.lineTo(bx + 190, HOR); g.fill(); }
+    g.fillStyle = "#e7c45a"; g.fillRect(0, HOR, W, H - HOR);
+    // route ligne par ligne
+    for (let y = H; y > HOR + 1; y -= 2) {
+      const s = (y - HOR) / (H - HOR), z = Z0 / s, p = proj(z);
+      const band = Math.floor((st.dist + z) / 6) % 2;
+      g.fillStyle = band ? "#e2bb50" : "#dcb24a"; g.fillRect(0, y - 2, W, 2);
+      g.fillStyle = "#b9844e"; g.fillRect(p.cx - p.half, y - 2, p.half * 2, 2);
+      g.fillStyle = "#8f6238"; g.fillRect(p.cx - p.half - p.half * .06, y - 2, p.half * .06, 2);
+      if (Math.floor((st.dist + z) / 5) % 2 === 0) { g.fillStyle = "#fff"; for (const k of [1, 2]) { const lx = p.cx - p.half + p.half * 2 * k / 3; g.fillRect(lx - p.half * .02, y - 2, p.half * .04, 2); } }
+    }
+    // décor de bord de route, cailloux, obstacles (du plus loin au plus proche)
+    const items = [];
+    for (let d = Math.ceil(st.dist / 24) * 24; d < st.dist + ZMAX; d += 24) { const z = d - st.dist; if (z > Z0 * 1.2) items.push({ kind: "tree", z, side: (d / 24) % 2 ? -1 : 1 }); }
+    for (const o of st.objs) if (o.z > Z0 * .7 || o.type === "rough") items.push({ kind: "obj", z: o.z, o });
+    items.sort((a, b) => b.z - a.z);
+    for (const it of items) {
+      if (it.kind === "tree") { const p = proj(it.z); const x = p.cx + it.side * p.half * 1.45; const s = p.s;
+        g.fillStyle = "#5b8f5a"; g.beginPath(); g.ellipse(x, p.y - 70 * s * 3, 46 * s * 3, 30 * s * 3, 0, 0, 6.28); g.fill();
+        g.fillStyle = "#6b4a2f"; g.fillRect(x - 5 * s * 3, p.y - 50 * s * 3, 10 * s * 3, 50 * s * 3); continue; }
+      const o = it.o;
+      if (o.type === "rough") {
+        const zA = Math.max(Z0 * .9, o.z), zB = o.z + o.len; if (zB < Z0 * .9) continue;
+        const a = proj(zA), b = proj(zB);
+        g.fillStyle = "#857a6c"; g.beginPath();
+        g.moveTo(laneX(a, o.lane) - a.half / 3, a.y); g.lineTo(laneX(a, o.lane) + a.half / 3, a.y);
+        g.lineTo(laneX(b, o.lane) + b.half / 3, b.y); g.lineTo(laneX(b, o.lane) - b.half / 3, b.y); g.fill();
+        g.fillStyle = "#6c6256"; for (let k = 0; k < 8; k++) { const zz = zA + (zB - zA) * ((k * 37 % 8) / 8), p = proj(zz); g.fillRect(laneX(p, o.lane) + ((k * 53) % 7 - 3) * p.half / 12, p.y - 2, 10 * p.s * 3, 4 * p.s * 3); }
+      } else {
+        const p = proj(o.z), x = laneX(p, o.lane);
+        if (o.type === "weed") {
+          o.spin += .15; g.save(); g.translate(x, p.y - 46 * p.s * 3); g.rotate(o.spin);
+          g.strokeStyle = "#4f6b3c"; g.lineWidth = Math.max(1, 5 * p.s * 3); const r = 48 * p.s * 3;
+          for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(0, 0, r * (.4 + (k % 3) * .3), k, k + 2.2); g.stroke(); }
+          g.restore();
+        } else drawKart(x, p.y, p.s * 3 * .9, "#c8323c", false);
+      }
+    }
+    // mon kart
+    const p0 = proj(Z0); drawKart(laneX(p0, 1) + (st.px - 1) * p0.half * 2 / 3, H - 18, 1.05, "#d03340", true);
+    if (now - st.bump < 500) { g.fillStyle = "rgba(255,255,255," + (0.5 - (now - st.bump) / 1000) + ")"; g.fillRect(0, 0, W, H); }
+    const sign = st.objs.find(o => o.sign && o.z > Z0 + 4 && o.z < ZMAX - 5);
+    if (sign && st.phase === "play") drawSign(sign);
+    if (st.phase === "count") { g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(0, 0, W, H); g.fillStyle = "#fff"; g.font = "800 90px system-ui, sans-serif"; g.textAlign = "center"; g.fillText(Math.max(1, Math.ceil((st.goAt - now) / 1000)), W / 2, H / 2 + 30); }
+  }
+  function steer(d) {
+    if (!st || (st.phase !== "play" && st.phase !== "count")) return;
+    st.lane = Math.max(0, Math.min(2, st.lane + d));
+  }
+  function loop(now) {
+    if (!st || st.phase === "idle" || st.phase === "over") return;
+    const my = run;
+    const dt = Math.min(.05, (now - (st.last || now)) / 1000); st.last = now;
+    if (st.phase === "count" && now >= st.goAt) { st.phase = "play"; say(""); }
+    st.px += (st.lane - st.px) * Math.min(1, dt * 12);
+    if (st.phase === "play") {
+      st.t += dt;
+      const myLane = Math.round(st.px);
+      let rough = false;
+      for (const o of st.objs) if (o.type === "rough" && o.lane === myLane && o.z <= Z0 + .5 && o.z + o.len >= Z0) { rough = true; o.hit = true; }
+      if (rough) { st.v = Math.max(14, st.v - 55 * dt); if (!st.wasRough) { st.hits++; st.acc = Math.max(.55, st.acc - .12); snd("bad"); say("Les cailloux te freinent : change de voie !", "bad"); } }
+      else { const vm = VMAX + 18 * (st.acc - 1), k = Math.max(0, 1 - st.v / vm); st.v = Math.min(vm, st.v + 30 * st.acc * k * k * dt); }
+      st.wasRough = rough;
+      const dz = st.v / 3.6 * 2.4 * dt;
+      st.dist += dz; st.sum += st.v * dt;
+      for (const o of st.objs) {
+        o.z -= o.type === "kart" ? (st.v - KART_V) / 3.6 * 2.4 * dt : dz;
+        if (o.type !== "rough" && !o.hit && o.z <= Z0 + 1.2 && o.z >= Z0 - 1 && o.lane === myLane && Math.abs(st.px - o.lane) < .45) {
+          o.hit = true; st.v = 0; st.hits++; st.acc = Math.max(.55, st.acc - .2); st.bump = now; snd("bad");
+          say(o.type === "weed" ? "Virevoltant percuté : la vitesse retombe à zéro." : "Tu as percuté un autre pilote : la vitesse retombe à zéro.", "bad");
+          if (o.type === "kart") o.z = Z0 + 25;
+        }
+        if (!o.passed && o.z + o.len < Z0 - 1) { o.passed = true; if (!o.hit) { st.acc = Math.min(2.2, st.acc + .06); } }
+      }
+      st.objs = st.objs.filter(o => o.z + o.len > -4 && o.z < ZMAX + 60 && !(o.hit && o.type === "weed" && o.z < Z0));
+      st.next -= dz;
+      if (st.next <= 0) { spawn(); st.next = Math.max(24, 50 - st.t * .3) * rnd(.8, 1.25); }
+      paint();
+      if (st.t >= DUR) return end();
+    }
+    draw(now);
+    if (my === run) raf = requestAnimationFrame(loop);
+  }
+  function end() {
+    st.phase = "over"; cancelAnimationFrame(raf);
+    const avg = st.sum / DUR, score = Math.round(avg * 100) * 10;
+    const prevBest = bestFor("route");
+    $("rv-final").textContent = score;
+    $("rv-end-detail").textContent = `Vitesse moyenne ${Math.round(avg)} km/h${st.hits ? `, ${st.hits} choc${st.hits > 1 ? "s" : ""}` : ", sans aucun choc"}.`;
+    $("rv-end-record").hidden = !(score > prevBest && score > 0);
+    $("rv-end").hidden = false; say(""); snd("end");
+    addScore({ game: "route", score, kmh: Math.round(avg), at: new Date().toISOString() });
+  }
+  function reset() {
+    run++; cancelAnimationFrame(raf);
+    const last = scores.find(s => s.game === "route" && s.kmh);
+    const v0 = last ? Math.max(15, Math.round(last.kmh * .8)) : 20;
+    st = { phase: "idle", v: v0, v0, t: 0, sum: 0, dist: 0, lane: 1, px: 1, objs: [], next: 60, acc: 1, hits: 0, bump: -1e9, last: 0 };
+    paint(); draw(performance.now());
+    $("rv-start-wrap").hidden = false; $("rv-end").hidden = true;
+    say("Change de voie pour éviter les obstacles annoncés par le panneau, et les autres pilotes.");
+  }
+  function stop() { run++; cancelAnimationFrame(raf); if (st) st.phase = "idle"; }
+  function start() {
+    reset(); $("rv-start-wrap").hidden = true;
+    st.phase = "count"; st.goAt = performance.now() + 2500; say("Prêt ?");
+    raf = requestAnimationFrame(loop);
+  }
+  for (const b of $("rv-pad").children) b.addEventListener("pointerdown", e => { e.preventDefault(); steer(+b.dataset.d); });
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); steer(e.clientX - r.left < r.width / 2 ? -1 : 1); });
+  document.addEventListener("keydown", e => {
+    if ($("route").hidden || !st || (st.phase !== "play" && st.phase !== "count")) return;
+    const k = e.key.toLowerCase();
+    if (k === "arrowleft" || k === "a" || k === "q") { e.preventDefault(); if (!e.repeat) steer(-1); }
+    if (k === "arrowright" || k === "d") { e.preventDefault(); if (!e.repeat) steer(1); }
+  });
+  $("rv-start").addEventListener("click", start);
+  $("rv-again").addEventListener("click", start);
+  $("rv-home").addEventListener("click", () => go("home"));
+  $("rv-back").addEventListener("click", () => go("home"));
+  return { reset, stop, _st: () => st };
+})();
+
 /* ---------- Jamais deux fois ---------- */
 const U = (() => {
   const $ = id => document.getElementById(id);
@@ -5419,6 +5873,8 @@ const HOWTO = {
   fil: ["Des animaux passent sur la rivière.", "Retiens-les bien.", "Touche celui que tu as déjà vu au tour d'avant."],
   vol: ["Plusieurs oiseaux s'affichent.", "Indique où va l'oiseau du milieu.", "Ignore les autres, même s'ils vont ailleurs."],
   duo: ["Un chiffre et une lettre s'affichent sur la carte du haut ou celle du bas.", "Carte du haut : le chiffre est-il pair ? Carte du bas : la lettre est-elle une voyelle ?", "Réponds OUI ou NON (← et → au clavier). Les bonnes réponses d'affilée font monter le bonus."],
+  carpe: ["Des poissons nagent dans l'étang, il y a une boulette par poisson.", "Touche un poisson pour le nourrir, une seule fois chacun. Attends que la mangeoire en bas soit pleine avant de relancer.", "Les poissons nourris d'affilée rapportent de plus en plus. 5 étangs, bonus si personne n'est oublié."],
+  route: ["Tu pilotes sur une route à trois voies pendant 90 secondes.", "Le panneau annonce un virevoltant (✕, il t'arrête net) ou des cailloux (barre, ils te freinent) dans une voie. Les autres pilotes n'ont pas de panneau.", "Change de voie avec ← et →. Ton score, c'est ta vitesse moyenne × 1000."],
   encre: ["À gauche, un mot. À droite, un mot écrit en couleur.", "Réponds OUI si le mot de gauche nomme la couleur de l'encre à droite.", "Ne te laisse pas piéger par le sens du mot de droite."],
   chance: ["Regarde les chances demandées.", "Ajoute des cartes sur la table.", "Obtiens exactement ces chances de tirer la bonne carte."],
   pluie: ["Des gouttes tombent avec un calcul.", "Tape le résultat avant qu'elles touchent l'eau.", "Si trop de gouttes tombent, la partie s'arrête."],
