@@ -660,6 +660,10 @@ button.game:active { transform: scale(0.985); }
 .cvwrap { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--tile); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .cvwrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 10 / 7; cursor: pointer; }
 #rv-pad .btn { padding-block: 16px; }
+/* Cap sur le trésor */
+#ct-cv { cursor: pointer; }
+#ct-go:disabled { opacity: .45; cursor: default; }
+#tresor .answers .btn { padding-block: 16px; }
 .sync-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .sync-row input { flex: 1 1 200px; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; }
 .sync-row .btn { flex: 0 0 auto; }
@@ -1499,6 +1503,36 @@ button.game:active { transform: scale(0.985); }
       </div>
     </div>
   </section>
+  <section id="tresor" hidden style="display:flex;flex-direction:column;gap:14px">
+    <div class="topbar">
+      <button class="back" id="ct-back" type="button">← Accueil</button>
+      <span class="eyebrow">Raisonnement · planification</span>
+    </div>
+    <h2>Cap sur le trésor</h2>
+    <div class="stats">
+      <div class="stat"><small>Île</small><b class="num" id="ct-isle">1</b></div>
+      <div class="stat"><small>Essai</small><b class="num" id="ct-trial">–</b></div>
+      <div class="stat"><small>Score</small><b class="num" id="ct-score">0</b></div>
+    </div>
+    <div class="cvwrap"><canvas id="ct-cv" width="800" height="560" aria-label="Carte : trace le chemin de ton bateau jusqu'au trésor en évitant les pirates"></canvas></div>
+    <p class="status" id="ct-status" aria-live="polite">Trace le chemin le plus court jusqu'au trésor sans croiser un pirate.</p>
+    <div class="answers" id="ct-pad" hidden>
+      <button class="btn secondary" id="ct-undo" type="button">Annuler</button>
+      <button class="btn" id="ct-go" type="button" disabled>Départ</button>
+    </div>
+    <p class="kbd">Au clavier : flèches pour tracer, Retour arrière pour annuler, Entrée pour partir.</p>
+    <div class="actions" id="ct-start-wrap"><button class="btn" id="ct-start" type="button">Commencer</button></div>
+    <div class="panel" id="ct-end" hidden>
+      <span class="eyebrow" id="ct-end-eyebrow">Île terminée</span>
+      <div class="big num" id="ct-final">0</div>
+      <p id="ct-end-detail"></p>
+      <p class="record" id="ct-end-record" hidden>Nouveau record !</p>
+      <div class="actions">
+        <button class="btn" id="ct-again" type="button">Rejouer</button>
+        <button class="btn secondary" id="ct-home" type="button">Accueil</button>
+      </div>
+    </div>
+  </section>
   <section id="vapeur" hidden style="display:flex;flex-direction:column;gap:18px">
     <div class="topbar">
       <button class="back" id="v-back" type="button">← Accueil</button>
@@ -1570,6 +1604,8 @@ const GAMES = [
     icon: '<svg viewBox="0 0 26 26"><path d="M5 13l-4-4v8z" fill="#f2a03d"/><ellipse cx="13" cy="13" rx="9" ry="4.6" fill="#f2a03d"/><circle cx="19" cy="11.6" r="1" fill="#2a1d14"/><circle cx="21" cy="20" r="2.2" fill="#f39a2b"/></svg>' },
   { id: "route", name: "Coup de volant", skill: "Rapidité · traitement de l'information", desc: "Change de voie à temps pour éviter les obstacles et garder ta vitesse.", ready: true,
     icon: '<svg viewBox="0 0 26 26"><path d="M9 2L3 24M17 2l6 22" stroke="var(--muted)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M13 4v3M13 11v4M13 19v4" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/><rect x="14.5" y="17" width="6" height="5" rx="1.5" fill="#d03340"/></svg>' },
+  { id: "tresor", name: "Cap sur le trésor", skill: "Raisonnement · planification", desc: "Trace le chemin le plus court jusqu'au trésor sans croiser les pirates.", ready: true,
+    icon: '<svg viewBox="0 0 26 26"><path d="M4 21h18" stroke="#3aa3a7" stroke-width="2" stroke-linecap="round"/><path d="M6 16q7 4 14 0l-2 4H8z" fill="#d9782a"/><path d="M12 4v12M12 5q6 5 0 10z" stroke="#7a3c12" stroke-width="1.4" fill="#fff"/><path d="M19 4l4 4M23 4l-4 4" stroke="#e8892a" stroke-width="2" stroke-linecap="round"/></svg>' },
   { id: "encre", name: "Sens ou encre", skill: "Adaptabilité · inhibition", desc: "Le mot de gauche nomme-t-il la couleur de l'encre à droite ?", ready: true,
     icon: '<svg viewBox="0 0 26 26"><rect x="1" y="7" width="11" height="12" rx="2.5" fill="var(--surface)" stroke="var(--muted)"/><rect x="14" y="7" width="11" height="12" rx="2.5" fill="var(--surface)" stroke="var(--muted)"/><rect x="3.5" y="12" width="6" height="2.4" rx="1.2" fill="var(--fg)"/><rect x="16.5" y="12" width="6" height="2.4" rx="1.2" fill="#e53935"/></svg>' },
   { id: "chance", name: "Tour de chance", skill: "Maths · probabilités", desc: "Ajoute des cartes sur la table pour obtenir exactement les chances demandées.", ready: true,
@@ -1780,7 +1816,7 @@ function renderTrend() {
 function go(view) { location.hash = view === "home" ? "" : view; show(); }
 function show() {
   const h = location.hash.slice(1);
-  const VIEWS = ["grille", "vapeur", "trains", "courant", "pierre", "tableau", "tournee", "pli", "motif", "unique", "plein", "voisins", "fil", "vol", "encre", "pluie", "robot", "marq", "semis", "echo", "monte", "chance", "duo", "carpe", "route"];
+  const VIEWS = ["grille", "vapeur", "trains", "courant", "pierre", "tableau", "tournee", "pli", "motif", "unique", "plein", "voisins", "fil", "vol", "encre", "pluie", "robot", "marq", "semis", "echo", "monte", "chance", "duo", "carpe", "route", "tresor"];
   const v = VIEWS.includes(h) ? h : "home";
   for (const id of ["home", ...VIEWS]) document.getElementById(id).hidden = id !== v;
   if (v === "courant") C.reset(); else C.stop();
@@ -1805,6 +1841,7 @@ function show() {
   if (v === "duo") Z.reset(); else Z.stop();
   if (v === "carpe") O.reset(); else O.stop();
   if (v === "route") E.reset(); else E.stop();
+  if (v === "tresor") I.reset(); else I.stop();
   if (v === "trains") T.reset(); else T.stop();
   if (v === "grille") G.reset(); else G.stop();
   if (v === "vapeur") V.reset(); else V.stop();
@@ -5626,6 +5663,419 @@ const E = (() => {
   return { reset, stop, _st: () => st };
 })();
 
+/* ---------- Cap sur le trésor ---------- */
+const I = (() => {
+  const $ = id => document.getElementById(id);
+  const cv = $("ct-cv"), g = cv.getContext("2d");
+  const W = 800, H = 560, TRIALS = 5, STEP = 480;
+  // Points (relevés sur l'original, formule estimée) : réussite 7000, 7150, 7200, 7250, 7300 selon l'essai,
+  // −50 par pas de plus que le chemin le plus court, ×0,7 par collision sur ce puzzle ;
+  // « Chemin parfait » (chemin le plus court) : +150 × numéro d'île.
+  const BASE = [7000, 7150, 7200, 7250, 7300];
+  const COLORS = ["#2f9e58", "#9c2952", "#1d8fd0", "#f2c94c", "#7b4bb8"];
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let st = null, run = 0, raf = 0;
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[rnd(0, a.length - 1)];
+  const key = (c, r) => c + "," + r;
+  const snd = k => { try { if (typeof SND !== "undefined") SND.play(k); } catch {} };
+  function say(t, cls = "") { const s = $("ct-status"); s.textContent = t; s.className = "status " + cls; }
+  function paint() {
+    $("ct-isle").textContent = st.isle;
+    $("ct-trial").textContent = st.trial < 0 ? "–" : `${Math.min(st.trial + 1, TRIALS)}/${TRIALS}`;
+    $("ct-score").textContent = st.score;
+  }
+
+  /* ----- Génération d'un puzzle ----- */
+  function pirateAt(p, t) { return p.seq[((t % p.seq.length) + p.seq.length) % p.seq.length]; }
+  function makeLoop(C, R) {
+    const c0 = rnd(0, C - 2), r0 = rnd(0, R - 2), c1 = rnd(c0 + 1, C - 1), r1 = rnd(r0 + 1, R - 1);
+    let seq = [];
+    for (let c = c0; c <= c1; c++) seq.push([c, r0]);
+    for (let r = r0 + 1; r <= r1; r++) seq.push([c1, r]);
+    for (let c = c1 - 1; c >= c0; c--) seq.push([c, r1]);
+    for (let r = r1 - 1; r > r0; r--) seq.push([c0, r]);
+    if (Math.random() < .5) seq.reverse();
+    const s = rnd(0, seq.length - 1);
+    seq = seq.slice(s).concat(seq.slice(0, s));
+    return { kind: "loop", rect: [c0, r0, c1, r1], seq };
+  }
+  function makeLine(C, R) {
+    for (let tries = 0; tries < 30; tries++) {
+      const len = rnd(2, Math.min(5, Math.max(C, R)));
+      const cells = [[rnd(0, C - 1), rnd(0, R - 1)]];
+      let d = pick(DIRS);
+      while (cells.length < len) {
+        if (Math.random() < .3) d = pick(DIRS);
+        const [c, r] = cells[cells.length - 1], n = [c + d[0], r + d[1]];
+        if (n[0] < 0 || n[1] < 0 || n[0] >= C || n[1] >= R || cells.some(x => x[0] === n[0] && x[1] === n[1])) { d = pick(DIRS); if (Math.random() < .2) break; continue; }
+        cells.push(n);
+      }
+      if (cells.length < 2) continue;
+      let seq = cells.concat(cells.slice(1, -1).reverse());
+      const s = rnd(0, seq.length - 1);
+      seq = seq.slice(s).concat(seq.slice(0, s));
+      return { kind: "line", cells, seq };
+    }
+    return { kind: "line", cells: [[0, 0], [1, 0]], seq: [[0, 0], [1, 0]] };
+  }
+  function bfs(pz, ignorePirates) {
+    const ok = new Set(pz.cells.map(([c, r]) => key(c, r)));
+    const P = ignorePirates ? [] : pz.pirates;
+    const start = pz.start, goal = pz.goal, MAXT = 40;
+    let frontier = [[start, [start]]];
+    const seen = new Set([key(...start) + "@0"]);
+    for (let t = 0; t < MAXT && frontier.length; t++) {
+      const next = [];
+      for (const [c, path] of frontier) {
+        for (const d of DIRS) {
+          const n = [c[0] + d[0], c[1] + d[1]];
+          if (!ok.has(key(...n))) continue;
+          if (P.some(p => { const a = pirateAt(p, t), b = pirateAt(p, t + 1); return (b[0] === n[0] && b[1] === n[1]) || (b[0] === c[0] && b[1] === c[1] && a[0] === n[0] && a[1] === n[1]); })) continue;
+          const k = key(...n) + "@" + (t + 1);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          const np = path.concat([n]);
+          if (n[0] === goal[0] && n[1] === goal[1]) return np;
+          next.push([n, np]);
+        }
+      }
+      frontier = next;
+    }
+    return null;
+  }
+  function connected(cells) {
+    const ok = new Set(cells.map(([c, r]) => key(c, r))), seen = new Set([key(...cells[0])]), q = [cells[0]];
+    while (q.length) { const [c, r] = q.pop(); for (const d of DIRS) { const k = key(c + d[0], r + d[1]); if (ok.has(k) && !seen.has(k)) { seen.add(k); q.push([c + d[0], r + d[1]]); } } }
+    return seen.size === cells.length;
+  }
+  function genPuzzle(isle, trial) {
+    // Difficulté calée sur l'original : île 15 → grilles 3×3 à 5×5, 4-5 pirates, chemins de 8 à 12 pas ;
+    // le 1er essai d'une île est plus facile (2 pirates de moins).
+    const full = Math.max(1, Math.min(5, 1 + Math.floor((isle + 1) / 4)));
+    const nP = trial === 0 ? Math.max(1, full - 2) : Math.max(1, full - (Math.random() < .3 ? 1 : 0));
+    const maxD = Math.min(5, 3 + Math.floor(isle / 4));
+    const wantDetour = isle >= 3 && trial > 0 ? (isle >= 8 ? 2 : 1) : (isle >= 2 ? 1 : 0);
+    const minOpt = Math.min(trial === 0 ? 8 : 9, 2 + Math.floor(isle / 2));
+    let best = null;
+    for (let a = 0; a < 1500; a++) {
+      const C = rnd(Math.min(4, maxD), maxD), R = rnd(3, maxD);
+      let cells = [];
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) cells.push([c, r]);
+      const nh = rnd(Math.min(1, Math.floor(C * R / 8)), Math.min(4, Math.floor(C * R / 6)));
+      for (let h = 0; h < nh; h++) cells.splice(rnd(0, cells.length - 1), 1);
+      if (!connected(cells)) continue;
+      const pirates = [];
+      for (let i = 0; i < nP; i++) {
+        const p = Math.random() < .6 ? makeLoop(C, R) : makeLine(C, R);
+        p.color = COLORS[i % COLORS.length];
+        pirates.push(p);
+      }
+      const p0 = pirates.map(p => key(...pirateAt(p, 0)));
+      if (new Set(p0).size < p0.length) continue;
+      const start = pick(cells), goal = pick(cells);
+      if (Math.abs(start[0] - goal[0]) + Math.abs(start[1] - goal[1]) < Math.min(C + R - 3, 2 + Math.floor(isle / 6))) continue;
+      if (pirates.some(p => { const q = pirateAt(p, 0); return (q[0] === start[0] && q[1] === start[1]) || (q[0] === goal[0] && q[1] === goal[1]); })) continue;
+      const pz = { C, R, cells, pirates, start, goal };
+      const sol = bfs(pz, false);
+      if (!sol || sol.length - 1 > 14) continue;
+      const plain = bfs(pz, true);
+      pz.opt = sol.length - 1; pz.sol = sol;
+      const detour = pz.opt - (plain.length - 1);
+      const fit = Math.min(detour, wantDetour) * 10 + Math.min(pz.opt, minOpt);
+      if (detour >= wantDetour && pz.opt >= minOpt) return pz;
+      if (!best || fit > best.fit) best = { pz, fit };
+    }
+    return best ? best.pz : genPuzzle(1, 0);
+  }
+
+  /* ----- Géométrie ----- */
+  function layout() {
+    const pz = st.pz, cs = Math.min(104, Math.floor(Math.min(640 / pz.C, 470 / pz.R)));
+    const ox = Math.round(W / 2 - cs * pz.C / 2), oy = Math.round(H / 2 + 6 - cs * pz.R / 2);
+    st.geo = { cs, ox, oy };
+  }
+  const cx = c => st.geo.ox + (c + .5) * st.geo.cs;
+  const cy = r => st.geo.oy + (r + .5) * st.geo.cs;
+  const isCell = (c, r) => st.pz.cells.some(x => x[0] === c && x[1] === r);
+  function cellAt(x, y) {
+    const { cs, ox, oy } = st.geo, c = Math.floor((x - ox) / cs), r = Math.floor((y - oy) / cs);
+    return isCell(c, r) ? [c, r] : null;
+  }
+  const end = () => st.path[st.path.length - 1];
+  const atGoal = () => { const e = end(); return e[0] === st.pz.goal[0] && e[1] === st.pz.goal[1]; };
+
+  /* ----- Dessin ----- */
+  function roundRect(x, y, w, h, rad) { g.beginPath(); g.moveTo(x + rad, y); g.arcTo(x + w, y, x + w, y + h, rad); g.arcTo(x + w, y + h, x, y + h, rad); g.arcTo(x, y + h, x, y, rad); g.arcTo(x, y, x + w, y, rad); g.closePath(); }
+  function sea() {
+    const gr = g.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 520);
+    gr.addColorStop(0, "#86d3d0"); gr.addColorStop(1, "#4fa7ab");
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2; g.lineCap = "round";
+    const tt = performance.now() / 1000;
+    for (const [x, y] of [[90, 70], [700, 90], [60, 300], [740, 330], [120, 500], [660, 510], [400, 40], [420, 530]]) {
+      const dx = Math.sin(tt * .6 + x) * 8; g.beginPath(); g.moveTo(x + dx, y); g.lineTo(x + dx + 34, y); g.stroke();
+    }
+  }
+  function drawX(x, y, s) {
+    g.save(); g.translate(x, y);
+    g.fillStyle = "#e8892a"; g.strokeStyle = "#a9561a"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(0, -s * .42); g.quadraticCurveTo(s * .5, -s * .2, s * .38, s * .28); g.quadraticCurveTo(0, s * .46, -s * .38, s * .28); g.quadraticCurveTo(-s * .5, -s * .2, 0, -s * .42); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "#fff"; g.lineWidth = s * .09; g.lineCap = "round";
+    g.beginPath(); g.moveTo(-s * .15, -s * .13); g.lineTo(s * .15, s * .17); g.moveTo(s * .15, -s * .13); g.lineTo(-s * .15, s * .17); g.stroke();
+    g.restore();
+  }
+  function drawChest(x, y, s) {
+    g.save(); g.translate(x, y);
+    g.fillStyle = "#c4621f"; roundRect(-s * .36, -s * .3, s * .72, s * .62, 5); g.fill();
+    g.fillStyle = "#f2a03d"; g.fillRect(-s * .3, -s * .1, s * .6, s * .36);
+    g.fillStyle = "#e9fbff"; g.beginPath(); g.moveTo(-s * .16, -s * .12); g.lineTo(s * .16, -s * .12); g.lineTo(s * .22, -s * .02); g.lineTo(0, s * .2); g.lineTo(-s * .22, -s * .02); g.closePath(); g.fill();
+    g.restore();
+  }
+  function drawCheck(x, y) {
+    g.save(); g.translate(x, y);
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(0, 0, 22, 0, 6.29); g.fill();
+    g.beginPath(); g.moveTo(-6, 18); g.lineTo(0, 30); g.lineTo(6, 18); g.fill();
+    g.strokeStyle = "#3bb54a"; g.lineWidth = 6; g.lineCap = "round"; g.lineJoin = "round";
+    g.beginPath(); g.moveTo(-10, 0); g.lineTo(-3, 8); g.lineTo(11, -9); g.stroke();
+    g.restore();
+  }
+  function drawBoat(x, y, ang, s) {
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.fillStyle = "#d9782a"; g.strokeStyle = "#7a3c12"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(s * .42, 0); g.quadraticCurveTo(s * .1, -s * .26, -s * .36, -s * .18); g.lineTo(-s * .36, s * .18); g.quadraticCurveTo(s * .1, s * .26, s * .42, 0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#fff"; g.beginPath(); g.moveTo(-s * .06, -s * .3); g.quadraticCurveTo(s * .22, 0, -s * .06, s * .3); g.closePath(); g.fill();
+    g.strokeStyle = "#7a3c12"; g.lineWidth = 3; g.beginPath(); g.moveTo(-s * .08, -s * .32); g.lineTo(-s * .08, s * .32); g.stroke();
+    g.fillStyle = "#f2a03d"; star(s * .04, 0, s * .09);
+    g.restore();
+  }
+  function star(x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
+  function drawPirate(x, y, ang, s, col) {
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.fillStyle = col; g.strokeStyle = "#fff"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(s * .42, 0); g.lineTo(s * .08, -s * .26); g.lineTo(-s * .3, -s * .24); g.lineTo(-s * .3, s * .24); g.lineTo(s * .08, s * .26); g.closePath(); g.stroke(); g.fill();
+    g.rotate(-ang);
+    g.fillStyle = "#1c1c1c"; g.beginPath(); g.arc(0, -s * .03, s * .09, 0, 6.29); g.fill();
+    g.strokeStyle = "#1c1c1c"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-s * .12, s * .06); g.lineTo(s * .12, s * .16); g.moveTo(s * .12, s * .06); g.lineTo(-s * .12, s * .16); g.stroke();
+    g.restore();
+  }
+  function routeLine(p, i) {
+    const off = (i - (st.pz.pirates.length - 1) / 2) * 4;
+    g.strokeStyle = p.color; g.lineWidth = 3.5; g.lineJoin = "round"; g.lineCap = "round"; g.globalAlpha = .9;
+    g.beginPath();
+    if (p.kind === "loop") { const [c0, r0, c1, r1] = p.rect; g.rect(cx(c0) + off, cy(r0) + off, cx(c1) - cx(c0), cy(r1) - cy(r0)); }
+    else p.cells.forEach(([c, r], k) => k ? g.lineTo(cx(c) + off, cy(r) + off) : g.moveTo(cx(c) + off, cy(r) + off));
+    g.stroke(); g.globalAlpha = 1;
+  }
+  function entityPos(seqAt, tf) {
+    const k = Math.floor(tf), f = tf - k, a = seqAt(k), b = seqAt(k + 1);
+    return { x: cx(a[0]) + (cx(b[0]) - cx(a[0])) * f, y: cy(a[1]) + (cy(b[1]) - cy(a[1])) * f, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+  }
+  function boatAt(k) { const p = st.path; return p[Math.min(k, p.length - 1)]; }
+  function drawMap(now) {
+    sea();
+    const isle = st.isle, first = Math.max(1, isle - 2);
+    g.fillStyle = "rgba(255,255,255,.85)"; g.font = "700 26px system-ui, sans-serif"; g.textAlign = "center";
+    g.fillText("Carte des îles", W / 2, 70);
+    g.setLineDash([10, 10]); g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 3;
+    g.beginPath(); for (let i = 0; i < 7; i++) { const x = 100 + i * 100, y = 290 + (i % 2 ? -50 : 50); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]);
+    for (let i = 0; i < 7; i++) {
+      const n = first + i, x = 100 + i * 100, y = 290 + (i % 2 ? -50 : 50);
+      const col = n < isle ? "#6b4a86" : n === isle ? "#e8892a" : "rgba(30,110,112,.75)";
+      g.fillStyle = col; g.beginPath(); g.moveTo(x - 38, y + 18); g.quadraticCurveTo(x - 30, y - 34, x, y - 36); g.quadraticCurveTo(x + 30, y - 34, x + 38, y + 18); g.closePath(); g.fill();
+      g.fillStyle = "rgba(0,0,0,.15)"; g.fillRect(x - 34, y + 22, 68, 6);
+      g.fillStyle = n === isle ? "#fff" : "rgba(255,255,255,.85)"; g.font = "700 18px system-ui, sans-serif";
+      g.beginPath(); g.arc(x + 32, y - 34, 15, 0, 6.29); g.fillStyle = n === isle ? "#fff" : "rgba(20,80,82,.8)"; g.fill();
+      g.fillStyle = n === isle ? "#c4621f" : "#fff"; g.fillText(n, x + 32, y - 28);
+      if (n === isle) drawBoat(x + 18 + Math.sin(now / 400) * 3, y + 34, 0, 54);
+    }
+    g.fillStyle = "#0e4f52"; g.font = "600 20px system-ui, sans-serif";
+    g.fillText(isle > 1 ? `Prochaine escale : île ${isle}` : "Première escale : île 1", W / 2, 470);
+  }
+  function draw(now) {
+    if (st.phase === "idle" || st.phase === "map") return drawMap(now);
+    sea();
+    const pz = st.pz, { cs } = st.geo;
+    for (const [c, r] of pz.cells) {
+      const hov = st.hover && st.hover[0] === c && st.hover[1] === r;
+      g.fillStyle = hov ? "#2e9ea2" : "rgba(58,163,167,.75)";
+      roundRect(st.geo.ox + c * cs + 3, st.geo.oy + r * cs + 3, cs - 6, cs - 6, 4); g.fill();
+    }
+    pz.pirates.forEach(routeLine);
+    // chemin tracé
+    if (st.path.length > 1 && st.phase !== "won") {
+      g.strokeStyle = "#fff"; g.lineWidth = 4; g.setLineDash([12, 9]); g.lineCap = "butt";
+      g.beginPath(); st.path.forEach(([c, r], k) => k ? g.lineTo(cx(c), cy(r)) : g.moveTo(cx(c), cy(r))); g.stroke(); g.setLineDash([]);
+      if (st.phase === "plan" && !atGoal()) { const e = end(); g.fillStyle = "#fff"; g.beginPath(); g.arc(cx(e[0]), cy(e[1]), 6, 0, 6.29); g.fill(); }
+    }
+    if (st.phase === "won") { drawChest(cx(pz.goal[0]), cy(pz.goal[1]), cs * .9); drawCheck(cx(pz.goal[0]), cy(pz.goal[1]) - cs * .75); }
+    else drawX(cx(pz.goal[0]), cy(pz.goal[1]), cs * .85);
+    // flèches autour de l'extrémité
+    if (st.phase === "plan" && !atGoal()) {
+      const e = end(); g.fillStyle = "rgba(255,255,255,.8)";
+      for (const d of DIRS) {
+        const n = [e[0] + d[0], e[1] + d[1]];
+        if (!isCell(...n)) continue;
+        const x = cx(e[0]) + d[0] * cs * .52, y = cy(e[1]) + d[1] * cs * .52, a = Math.atan2(d[1], d[0]), z = cs * .13;
+        g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(z, 0); g.lineTo(-z * .7, -z); g.lineTo(-z * .7, z); g.closePath(); g.fill(); g.restore();
+      }
+    }
+    // temps de l'animation
+    let tf = 0;
+    if (st.phase === "sail") tf = Math.min(st.stopAt, (now - st.t0) / STEP);
+    else if (st.phase === "crash" || st.phase === "won") tf = st.stopAt;
+    pz.pirates.forEach(p => { const e = entityPos(k => pirateAt(p, k), tf); drawPirate(e.x, e.y, e.ang, cs * .82, p.color); });
+    if (st.phase !== "won") {
+      const b = st.phase === "plan" ? { x: cx(pz.start[0]), y: cy(pz.start[1]), ang: st.path.length > 1 ? Math.atan2(st.path[1][1] - pz.start[1], st.path[1][0] - pz.start[0]) : -Math.PI / 2 } : entityPos(boatAt, tf);
+      if (st.phase === "crash") { const k = Math.floor(st.stopAt); b.ang = Math.atan2(boatAt(k + 1)[1] - boatAt(k)[1], boatAt(k + 1)[0] - boatAt(k)[0]); }
+      drawBoat(b.x, b.y, b.ang, cs * .85);
+      if (st.phase === "crash") {
+        const age = (now - st.crashAt) / 900;
+        g.fillStyle = `rgba(255,255,255,${Math.max(0, .95 - age * .5)})`;
+        for (let i = 0; i < 6; i++) { const a = i * 1.05, rr = cs * (.18 + .25 * Math.min(1, age * 2)); g.beginPath(); g.arc(b.x + Math.cos(a) * rr, b.y + Math.sin(a) * rr, cs * .22, 0, 6.29); g.fill(); }
+      }
+    }
+    if (st.banner && now < st.banner.until) {
+      g.fillStyle = "rgba(14,79,82,.85)"; roundRect(W / 2 - 170, 18, 340, 44, 22); g.fill();
+      g.fillStyle = "#fff"; g.font = "700 20px system-ui, sans-serif"; g.textAlign = "center"; g.fillText(st.banner.text, W / 2, 47);
+    }
+  }
+  function loop(now) {
+    if (!st) return;
+    if (st.phase === "sail") stepSail(now);
+    draw(now);
+    raf = requestAnimationFrame(loop);
+  }
+
+  /* ----- Déroulement ----- */
+  function newTrial() {
+    st.pz = genPuzzle(st.isle, st.trial); layout();
+    st.path = [st.pz.start]; st.fails = 0; st.hover = null;
+    st.phase = "plan"; refreshPad();
+    say(st.trial === 0 ? "Trace le chemin le plus court jusqu'au trésor. Les pirates suivent leur trajet de couleur, au même rythme que toi." : "Trace un chemin de ton bateau vers le trésor.");
+    paint();
+  }
+  function refreshPad() {
+    $("ct-pad").hidden = !(st.phase === "plan" || st.phase === "sail" || st.phase === "crash" || st.phase === "won");
+    $("ct-go").disabled = !(st.phase === "plan" && atGoal());
+    $("ct-undo").disabled = !(st.phase === "plan" && st.path.length > 1);
+    $("ct-go").textContent = st.fails ? "Réessayer" : "Départ";
+  }
+  function addCell(n) {
+    if (st.phase !== "plan" || atGoal() || !n) return false;
+    const e = end();
+    if (Math.abs(n[0] - e[0]) + Math.abs(n[1] - e[1]) !== 1) return false;
+    st.path.push(n); refreshPad();
+    if (atGoal()) say("Appuie sur Départ pour larguer les amarres.");
+    return true;
+  }
+  function undo() { if (st.phase !== "plan" || st.path.length < 2) return; st.path.pop(); refreshPad(); say("Trace un chemin de ton bateau vers le trésor."); }
+  function sail() {
+    if (st.phase !== "plan" || !atGoal()) return;
+    // on cherche la première collision
+    const P = st.pz.pirates, path = st.path;
+    let hit = -1, swap = false;
+    for (let k = 0; k < path.length - 1 && hit < 0; k++) {
+      const a = path[k], b = path[k + 1];
+      for (const p of P) {
+        const pa = pirateAt(p, k), pb = pirateAt(p, k + 1);
+        if (pb[0] === b[0] && pb[1] === b[1]) { hit = k; break; }
+        if (pb[0] === a[0] && pb[1] === a[1] && pa[0] === b[0] && pa[1] === b[1]) { hit = k; swap = true; break; }
+      }
+    }
+    st.hit = hit; st.stopAt = hit < 0 ? path.length - 1 : hit + (swap ? .5 : .85);
+    st.phase = "sail"; st.t0 = performance.now(); refreshPad(); say("");
+  }
+  function stepSail(now) {
+    const tf = (now - st.t0) / STEP;
+    if (tf < st.stopAt) return;
+    if (st.hit >= 0) return crash(now);
+    win(now);
+  }
+  async function crash(now) {
+    const my = run;
+    st.phase = "crash"; st.crashAt = now; st.fails++; st.crashes++; snd("bad"); refreshPad();
+    say("Collision avec un pirate ! Essaie encore une fois.", "bad");
+    await new Promise(r => setTimeout(r, 1500)); if (my !== run) return;
+    st.path = [st.pz.start]; st.phase = "plan"; refreshPad();
+  }
+  async function win(now) {
+    const my = run;
+    st.phase = "won"; refreshPad(); snd("good");
+    const len = st.path.length - 1, extra = Math.max(0, len - st.pz.opt);
+    let pts = (BASE[st.trial] - 50 * extra) * Math.pow(.7, st.fails);
+    pts = Math.max(500, Math.round(pts / 50) * 50);
+    const perfect = extra === 0, bonus = perfect ? 150 * st.isle : 0;
+    st.score += pts + bonus; if (perfect) st.perfect++;
+    st.banner = perfect ? { text: `+ ${bonus} chemin parfait !`, until: now + 1800 } : null;
+    say(perfect ? "Tu as trouvé le chemin le plus court !" : `Trésor atteint, mais un chemin plus court existait (${st.pz.opt} cases au lieu de ${len}).`, "good");
+    paint();
+    await new Promise(r => setTimeout(r, 2100)); if (my !== run) return;
+    st.trial++;
+    if (st.trial >= TRIALS) return finish();
+    newTrial();
+  }
+  function finish() {
+    st.phase = "map"; const prevBest = bestFor("tresor");
+    const next = st.isle + 1;
+    $("ct-pad").hidden = true;
+    $("ct-end-eyebrow").textContent = `Tu viens de débloquer l'île ${next}`;
+    $("ct-final").textContent = st.score;
+    $("ct-end-detail").textContent = `Île ${st.isle} : ${st.perfect} chemin${st.perfect > 1 ? "s" : ""} parfait${st.perfect > 1 ? "s" : ""} sur ${TRIALS}${st.crashes ? `, ${st.crashes} collision${st.crashes > 1 ? "s" : ""}` : ", aucune collision"}.`;
+    $("ct-end-record").hidden = !(st.score > prevBest && st.score > 0);
+    $("ct-end").hidden = false; say(""); snd("end");
+    addScore({ game: "tresor", score: st.score, next, correct: st.perfect, at: new Date().toISOString() });
+    st.isle = next; st.trial = -1; paint();
+  }
+  function startIsle() {
+    const last = typeof scores !== "undefined" ? scores.find(s => s.game === "tresor" && s.next) : null;
+    return last ? Math.max(1, last.next) : 1;
+  }
+  function reset() {
+    run++; cancelAnimationFrame(raf);
+    st = { phase: "idle", isle: startIsle(), trial: -1, score: 0, perfect: 0, crashes: 0, fails: 0, path: [], pz: null, hover: null, banner: null };
+    $("ct-start-wrap").hidden = false; $("ct-end").hidden = true; $("ct-pad").hidden = true;
+    say(`Mets le cap sur l'île ${st.isle} : 5 trésors à atteindre sans croiser un pirate.`);
+    paint(); raf = requestAnimationFrame(loop);
+  }
+  function stop() { run++; cancelAnimationFrame(raf); if (st) st.phase = "idle"; }
+  function start() {
+    const isle = st ? st.isle : startIsle();
+    reset(); st.isle = isle;
+    $("ct-start-wrap").hidden = true;
+    st.trial = 0; newTrial();
+  }
+  function pt(ev) { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; }
+  let down = false;
+  cv.addEventListener("pointerdown", ev => {
+    if (!st || st.phase !== "plan") return;
+    down = true; try { cv.setPointerCapture(ev.pointerId); } catch {}
+    const c = cellAt(...pt(ev)); addCell(c);
+  });
+  cv.addEventListener("pointermove", ev => {
+    if (!st || st.phase !== "plan") { if (st) st.hover = null; return; }
+    const c = cellAt(...pt(ev));
+    const e = end(), adj = c && Math.abs(c[0] - e[0]) + Math.abs(c[1] - e[1]) === 1;
+    st.hover = adj && !atGoal() ? c : null;
+    if (down && adj) addCell(c);
+  });
+  ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { down = false; }));
+  cv.addEventListener("pointerleave", () => { if (st) st.hover = null; });
+  document.addEventListener("keydown", ev => {
+    if (!st || $("tresor").hidden) return;
+    const m = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[ev.key];
+    if (m && st.phase === "plan") { ev.preventDefault(); const e = end(), n = [e[0] + m[0], e[1] + m[1]]; if (isCell(...n)) addCell(n); }
+    else if (ev.key === "Backspace") { ev.preventDefault(); undo(); }
+    else if (ev.key === "Enter" && st.phase === "plan" && atGoal()) { ev.preventDefault(); sail(); }
+  });
+  $("ct-undo").addEventListener("click", undo);
+  $("ct-go").addEventListener("click", sail);
+  $("ct-start").addEventListener("click", start);
+  $("ct-again").addEventListener("click", start);
+  $("ct-home").addEventListener("click", () => go("home"));
+  $("ct-back").addEventListener("click", () => go("home"));
+  return { reset, stop, _st: () => st, _gen: genPuzzle };
+})();
 /* ---------- Jamais deux fois ---------- */
 const U = (() => {
   const $ = id => document.getElementById(id);
@@ -5875,6 +6325,7 @@ const HOWTO = {
   duo: ["Un chiffre et une lettre s'affichent sur la carte du haut ou celle du bas.", "Carte du haut : le chiffre est-il pair ? Carte du bas : la lettre est-elle une voyelle ?", "Réponds OUI ou NON (← et → au clavier). Les bonnes réponses d'affilée font monter le bonus."],
   carpe: ["Des poissons nagent dans l'étang, il y a une boulette par poisson.", "Touche un poisson pour le nourrir, une seule fois chacun. Attends que la mangeoire en bas soit pleine avant de relancer.", "Les poissons nourris d'affilée rapportent de plus en plus. 5 étangs, bonus si personne n'est oublié."],
   route: ["Tu pilotes sur une route à trois voies pendant 90 secondes.", "Le panneau annonce un virevoltant (✕, il t'arrête net) ou des cailloux (barre, ils te freinent) dans une voie. Les autres pilotes n'ont pas de panneau.", "Change de voie avec ← et →. Ton score, c'est ta vitesse moyenne × 1000."],
+  tresor: ["Ton bateau doit rejoindre le trésor ✕ en passant de case en case, sans passer par les trous.", "Chaque pirate suit son trajet de couleur (boucle ou aller-retour), une case par pas comme toi. Ne finis jamais sur sa case et ne le croise pas.", "Trace le chemin (tu peux revenir en arrière pour attendre), puis Départ. 5 trésors par île ; le chemin le plus court donne le bonus « chemin parfait »."],
   encre: ["À gauche, un mot. À droite, un mot écrit en couleur.", "Réponds OUI si le mot de gauche nomme la couleur de l'encre à droite.", "Ne te laisse pas piéger par le sens du mot de droite."],
   chance: ["Regarde les chances demandées.", "Ajoute des cartes sur la table.", "Obtiens exactement ces chances de tirer la bonne carte."],
   pluie: ["Des gouttes tombent avec un calcul.", "Tape le résultat avant qu'elles touchent l'eau.", "Si trop de gouttes tombent, la partie s'arrête."],
