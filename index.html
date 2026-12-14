@@ -664,6 +664,16 @@ button.game:active { transform: scale(0.985); }
 #ct-cv { cursor: pointer; }
 #ct-go:disabled { opacity: .45; cursor: default; }
 #tresor .answers .btn { padding-block: 16px; }
+/* Aiguillages (v27) */
+#trains .rail { background: #2e7a4c; border-color: #23603b; }
+.t-pick { display: flex; flex-direction: column; gap: 8px; }
+.t-levels { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.t-levels button { position: relative; aspect-ratio: 1; min-height: 44px; border-radius: 10px; border: 2px solid transparent; background: #2e7a4c; padding: 4px; cursor: pointer; font: inherit; }
+.t-levels button svg { width: 100%; height: 100%; display: block; }
+.t-levels button b { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: #fff; color: #1b3d28; font-size: .78rem; font-weight: 800; }
+.t-levels button:disabled { cursor: default; opacity: .55; }
+.t-levels button.sel { border-color: #fff; background: #3f9462; box-shadow: 0 0 0 2px #1b3d28; }
+.t-levels button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .sync-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .sync-row input { flex: 1 1 200px; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; }
 .sync-row .btn { flex: 0 0 auto; }
@@ -770,21 +780,25 @@ button.game:active { transform: scale(0.985); }
   </section>
 
   <!-- À toute vapeur (trains) -->
-  <section id="trains" hidden style="display:flex;flex-direction:column;gap:18px">
+  <section id="trains" hidden style="display:flex;flex-direction:column;gap:16px">
     <div class="topbar">
       <button class="back" id="t-back" type="button">← Accueil</button>
       <span class="eyebrow">Attention partagée</span>
     </div>
     <h2>Aiguillages</h2>
     <div class="stats">
-      <div class="stat"><small>Niveau</small><b class="num" id="t-level">1</b></div>
-      <div class="stat"><small>Bien arrivés</small><b class="num" id="t-ok">0/0</b></div>
-      <div class="stat"><small>Restants</small><b class="num" id="t-left">0</b></div>
+      <div class="stat"><small>Gares</small><b class="num" id="t-level">3</b></div>
+      <div class="stat"><small>Temps</small><b class="num" id="t-time">2:00</b></div>
+      <div class="stat"><small>Correct</small><b class="num" id="t-ok">0/0</b></div>
     </div>
-    <p class="status" id="t-status" aria-live="polite">Touche les aiguillages pour envoyer chaque train à la gare de sa couleur.</p>
     <div class="rail"><canvas id="t-canvas" aria-label="Réseau ferré : touche un aiguillage pour le basculer"></canvas></div>
-    <div class="actions" id="t-start-wrap">
-      <button class="btn" id="t-start" type="button">Commencer</button>
+    <p class="status" id="t-status" aria-live="polite">Touche les aiguillages pour envoyer chaque train à la gare de sa couleur.</p>
+    <div class="t-pick" id="t-pick">
+      <div class="t-levels" id="t-levels" role="group" aria-label="Choix du niveau (nombre de gares)"></div>
+      <p class="note">Évite les erreurs pour ajouter une nouvelle gare. Touche une gare plus petite pour choisir un niveau plus facile.</p>
+    </div>
+    <div class="actions" id="t-go-wrap">
+      <button class="btn" id="t-go" type="button">Continuer</button>
     </div>
     <div class="panel" id="t-end" hidden>
       <span class="eyebrow">Fin du service</span>
@@ -1572,7 +1586,7 @@ button.game:active { transform: scale(0.985); }
 const GAMES = [
   { id: "grille", name: "Grille lumineuse", skill: "Mémoire", desc: "Retouche les cases dans l'ordre où elles s'allument.", ready: true,
     icon: '<svg viewBox="0 0 26 26"><rect x="1" y="1" width="7" height="7" rx="2" fill="var(--glow)"/><rect x="10" y="1" width="7" height="7" rx="2" fill="var(--muted)" opacity=".35"/><rect x="19" y="1" width="6" height="7" rx="2" fill="var(--muted)" opacity=".35"/><rect x="1" y="10" width="7" height="7" rx="2" fill="var(--muted)" opacity=".35"/><rect x="10" y="10" width="7" height="7" rx="2" fill="var(--glow)"/><rect x="19" y="10" width="6" height="7" rx="2" fill="var(--muted)" opacity=".35"/><rect x="1" y="19" width="7" height="6" rx="2" fill="var(--muted)" opacity=".35"/><rect x="10" y="19" width="7" height="6" rx="2" fill="var(--muted)" opacity=".35"/><rect x="19" y="19" width="6" height="6" rx="2" fill="var(--glow)"/></svg>' },
-  { id: "trains", name: "Aiguillages", skill: "Attention partagée", desc: "Aiguille chaque train vers la gare de sa couleur.", ready: true,
+  { id: "trains", name: "Aiguillages", skill: "Attention partagée", desc: "Aiguille chaque train vers la gare de sa couleur pendant 2 minutes.", ready: true,
     icon: '<svg viewBox="0 0 26 26"><path d="M2 18h8l6-10h8M10 18h14" stroke="var(--muted)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="14" width="7" height="6" rx="2" fill="var(--glow)"/><circle cx="16" cy="8" r="2.6" fill="var(--accent)"/></svg>' },
   { id: "courant", name: "Cap ou courant", skill: "Adaptabilité", desc: "Flèches bleues : où elles pointent. Flèches ambre : où elles dérivent.", ready: true,
     icon: '<svg viewBox="0 0 26 26"><path d="M23 13L6 6l4 7-4 7z" fill="var(--accent)"/></svg>' },
@@ -2091,57 +2105,121 @@ const V = (() => {
 const T = (() => {
   const $ = id => document.getElementById(id);
   const canvas = $("t-canvas"), ctx = canvas.getContext("2d");
-  const W = 100, SPEED = 11, MAX_LEVEL = 14;
-  const PALETTE = ["#e2513b", "#f2b20f", "#2fa66a", "#3b7be0", "#9b59d0", "#f07f1e", "#f28ac0",
-    "#23c4d8", "#8a5a3a", "#a6d936", "#1f2f7a", "#9aa0ad", "#ffffff", "#20222b"];
-  const stationsFor = lvl => Math.min(14, lvl + 2);
-  const trainsFor = lvl => 16 + 2 * lvl;
-  const missesFor = lvl => lvl >= 13 ? 1 : lvl >= 11 ? 2 : 3;
+  // Carte de 10 × 8 cases (unités : 1 case = 10). Niveau = nombre de gares (3 à 14), comme l'original.
+  const COLS = 10, ROWS = 8, CELL = 10, W = COLS * CELL, H = ROWS * CELL;
+  const DURATION = 120000, SPEED = 7.5, MIN_LEVEL = 3, MAX_LEVEL = 14;
+  const PALETTE = ["#9aa0ad", "#c7ccd6", "#1fa53a", "#f2d02b", "#39b5e8", "#8e5bb5", "#f4f4f4", "#2b2b2b",
+    "#e8336b", "#f28c28", "#1f4fa8", "#8a5a3a", "#9be03a", "#d63a2f"];
+  const STATION_COLORS = ["#e8336b", "#1fa53a", "#2b2b2b", "#39b5e8", "#f2d02b", "#8e5bb5", "#f4f4f4", "#f28c28",
+    "#d63a2f", "#1f4fa8", "#8a5a3a", "#9be03a", "#1fb5a5", "#f7a6c8"];
+  const DV = [[1, 0], [0, 1], [-1, 0], [0, -1]]; // droite, bas, gauche, haut
+  const L = d => (d + 3) % 4, R = d => (d + 1) % 4;
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[rnd(0, a.length - 1)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const snd = k => { try { if (typeof SND !== "undefined") SND.play(k); } catch {} };
+  const cc = ([c, r]) => [c * CELL + CELL / 2, r * CELL + CELL / 2];
+  const key = ([c, r]) => c + "," + r;
+  // Débloquer une gare de plus : au plus 2 erreurs au niveau maximal (règle estimée).
+  const UNLOCK_MAX_MISSES = 2;
 
-  // Niveau courant : celui que la dernière partie a laissé.
-  function currentLevel() {
-    const last = scores.find(s => s.game === "trains" && s.next);
-    return Math.min(MAX_LEVEL, Math.max(1, (last && last.next) || 1));
+  // Progression : anciennes parties (niveau 1 = 3 gares) converties.
+  function maxUnlocked() {
+    let m = MIN_LEVEL;
+    for (const s of scores) if (s.game === "trains" && s.next) m = Math.max(m, s.v === 2 ? s.next : s.next + 2);
+    return Math.min(MAX_LEVEL, m);
   }
 
-  let H = 72, nodes = [], edges = [], switches = [], stations = [];
-
-  // Réseau : un arbre binaire aléatoire, une gare par feuille, un aiguillage par embranchement.
-  function buildMap(n) {
-    const gap = n <= 6 ? 11 : 9, top = 9;
-    H = Math.max(60, top * 2 + gap * (n - 1));
-    nodes = []; edges = [];
-    let leaf = 0, maxDepth = 0;
-    const colors = PALETTE.slice(0, n).sort(() => Math.random() - 0.5);
-    function make(count, depth) {
-      const node = { depth, out: [] }; nodes.push(node);
-      if (count === 1) { node.type = "station"; node.y = top + gap * leaf; node.color = colors[leaf]; leaf++; node.lo = node.hi = node.y; return node; }
-      node.type = "switch"; maxDepth = Math.max(maxDepth, depth);
-      const lo = Math.max(1, Math.floor(count / 3)), hi = Math.min(count - 1, Math.ceil(2 * count / 3));
-      const k = lo + Math.floor(Math.random() * (hi - lo + 1));
-      const a = make(k, depth + 1), b = make(count - k, depth + 1);
-      node.kids = [a, b]; node.lo = a.lo; node.hi = b.hi; node.y = (a.hi + b.lo) / 2;
-      return node;
+  /* ----- Génération du réseau : un arbre d'aiguillages sur la grille, une gare au bout de chaque branche ----- */
+  let occ = null;
+  const free = c => c[0] >= 0 && c[1] >= 0 && c[0] < COLS && c[1] < ROWS && !occ.has(key(c));
+  let LMAX = 3;
+  function grow(from, d, k) {
+    for (let t = 0; t < 30; t++) {
+      const added = [];
+      let cur = from, dir = d, ok = true;
+      const len = t < 18 ? rnd(2, LMAX) : rnd(1, 3);
+      for (let i = 0; i < len; i++) {
+        if (i > 0) { const q = Math.random(); dir = q < .5 ? dir : q < .75 ? L(dir) : R(dir); }
+        const n = [cur[0] + DV[dir][0], cur[1] + DV[dir][1]];
+        if (!free(n)) { ok = false; break; }
+        occ.add(key(n)); added.push(n); cur = n;
+      }
+      if (ok && k === 1) return { type: "station", cell: cur, path: added, dirIn: dir, cells: added.slice() };
+      if (ok) {
+        const opts = shuffle([[dir, L(dir)], [dir, R(dir)], [L(dir), R(dir)]]);
+        for (const [e1, e2] of opts) {
+          const lo = Math.max(1, Math.floor(k / 3)), hi = Math.min(k - 1, Math.ceil(2 * k / 3));
+          const k1 = rnd(lo, hi);
+          const a = grow(cur, e1, k1);
+          if (!a) continue;
+          const b = grow(cur, e2, k - k1);
+          if (b) return { type: "switch", cell: cur, path: added, dirIn: dir, kids: [a, b], exits: [e1, e2], dir: Math.random() < .5 ? 0 : 1, cells: added.concat(a.cells, b.cells) };
+          for (const c of a.cells) occ.delete(key(c));
+        }
+      }
+      for (const c of added) occ.delete(key(c));
     }
-    const root = make(n, 0);
-    const col = 62 / (maxDepth + 1);
-    for (const nd of nodes) nd.x = nd.type === "station" ? 91 : 16 + nd.depth * col;
-    const tunnel = { type: "tunnel", x: 4, y: root.y, out: [] }; nodes.push(tunnel);
-    const link = (p, q) => {
-      const pts = p.y === q.y ? [[p.x, p.y], [q.x, q.y]] : [[p.x, p.y], [p.x, q.y], [q.x, q.y]];
-      const segs = [];
-      for (let i = 1; i < pts.length; i++) segs.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-      p.out.push(edges.length);
-      edges.push({ to: q, pts, segs, len: segs.reduce((x, y) => x + y, 0) });
-    };
-    link(tunnel, root);
-    for (const nd of nodes) if (nd.kids) { link(nd, nd.kids[0]); link(nd, nd.kids[1]); }
-    switches = nodes.filter(x => x.type === "switch");
-    stations = nodes.filter(x => x.type === "station");
-    for (const s of switches) s.dir = Math.random() < 0.5 ? 0 : 1;
-    return tunnel;
+    return null;
+  }
+  function oneMap(n) {
+    occ = new Set();
+    const side = pick(["L", "R"]);
+    let cell, d, reserve;
+    if (side === "L") { cell = [0, rnd(2, ROWS - 3)]; d = 0; reserve = [[0, cell[1] - 1], [0, cell[1] + 1], [0, cell[1] - 2], [1, cell[1] - 1]]; }
+    else if (side === "R") { cell = [COLS - 1, rnd(2, ROWS - 3)]; d = 2; reserve = [[COLS - 1, cell[1] - 1], [COLS - 1, cell[1] + 1], [COLS - 1, cell[1] - 2], [COLS - 2, cell[1] - 1]]; }
+    else { cell = [rnd(1, COLS - 2), ROWS - 1]; d = 3; reserve = [[cell[0] - 1, ROWS - 1], [cell[0] + 1, ROWS - 1]]; }
+    occ.add(key(cell)); for (const c of reserve) occ.add(key(c));
+    LMAX = n <= 4 ? 6 : n <= 6 ? 5 : n <= 9 ? 4 : 3;
+    const root = grow(cell, d, n);
+    return root ? { tunnel: { cell, side, d }, root, occ } : null;
+  }
+  // Note d'une carte : étalée sur toute la surface, gares et aiguillages bien espacés (comme l'original).
+  function rate(m) {
+    const sts = [], sws = [], all = [];
+    (function walk(nd) { all.push(...nd.path); if (nd.type === "station") sts.push(nd.cell); else { sws.push(nd.cell); nd.kids.forEach(walk); } })(m.root);
+    const cs = all.map(c => c[0]), rs = all.map(c => c[1]);
+    let s = 30 * ((Math.max(...cs) - Math.min(...cs) + 1) / COLS) * ((Math.max(...rs) - Math.min(...rs) + 1) / ROWS);
+    const near = (a, b, diag) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1 || (diag && Math.abs(a[0] - b[0]) === 1 && Math.abs(a[1] - b[1]) === 1);
+    for (let i = 0; i < sts.length; i++) for (let j = i + 1; j < sts.length; j++) if (near(sts[i], sts[j], true)) s -= 4;
+    for (let i = 0; i < sws.length; i++) for (let j = i + 1; j < sws.length; j++) if (near(sws[i], sws[j], false)) s -= 3;
+    const used = new Set(all.map(key));
+    for (const c of sts) if (used.has(key([c[0], c[1] - 1]))) s -= 2;
+    return s;
+  }
+  function genMap(n) {
+    let best = null, bs = -1e9, found = 0;
+    const t0 = performance.now();
+    for (let attempt = 0; attempt < 3000 && found < 40 && (performance.now() - t0 < 220 || !best); attempt++) {
+      const m = oneMap(n); if (!m) continue;
+      found++;
+      const s = rate(m); if (s > bs) { bs = s; best = m; }
+    }
+    occ = best.occ;
+    return best;
   }
 
+  /* ----- Géométrie : polylignes arrondies ----- */
+  function smooth(pts) {
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i], [cx2, cy2] = pts[i + 1];
+      const u = [Math.sign(bx - ax), Math.sign(by - ay)], v = [Math.sign(cx2 - bx), Math.sign(cy2 - by)];
+      if (u[0] === v[0] && u[1] === v[1]) { out.push(pts[i]); continue; }
+      const r = CELL / 2, p0 = [bx - u[0] * r, by - u[1] * r], p2 = [bx + v[0] * r, by + v[1] * r];
+      for (let s = 0; s <= 8; s++) { const t = s / 8, m = 1 - t; out.push([m * m * p0[0] + 2 * m * t * bx + t * t * p2[0], m * m * p0[1] + 2 * m * t * by + t * t * p2[1]]); }
+    }
+    out.push(pts[pts.length - 1]);
+    const clean = [out[0]];
+    for (const p of out.slice(1)) { const q = clean[clean.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.01) clean.push(p); }
+    return clean;
+  }
+  function mkEdge(pts, to) {
+    pts = smooth(pts);
+    const segs = [];
+    for (let i = 1; i < pts.length; i++) segs.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return { pts, segs, len: segs.reduce((x, y) => x + y, 0), to };
+  }
   function at(e, d) {
     for (let i = 0; i < e.segs.length; i++) {
       const [x0, y0] = e.pts[i], [x1, y1] = e.pts[i + 1];
@@ -2152,151 +2230,216 @@ const T = (() => {
       d -= e.segs[i];
     }
   }
-  function partial(e, d) {
-    const pts = [e.pts[0]];
-    for (let i = 0; i < e.segs.length && d > 0; i++) {
-      if (d >= e.segs[i]) { pts.push(e.pts[i + 1]); d -= e.segs[i]; }
-      else { const [x0, y0] = e.pts[i], [x1, y1] = e.pts[i + 1], t = d / e.segs[i]; pts.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]); d = 0; }
+
+  let map = null, edges = [], switches = [], stations = [], deco = null;
+  function buildMap(n) {
+    const g = genMap(n);
+    edges = []; switches = []; stations = [];
+    const colors = shuffle(STATION_COLORS.slice(0, n));
+    const half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    // une arête relie l'entrée du nœud parent à l'entrée du nœud enfant
+    function link(entry, center, node) {
+      const cs = node.path.map(cc);
+      const pts = [entry, center, ...cs.slice(0, -1)];
+      const last = cs[cs.length - 1], prev = cs.length > 1 ? cs[cs.length - 2] : center;
+      let end;
+      if (node.type === "station") { end = last; pts.push(last); }
+      else { end = half(prev, last); pts.push(end); }
+      const e = mkEdge(pts, node);
+      edges.push(e);
+      if (node.type === "station") { node.x = last[0]; node.y = last[1]; node.color = colors[stations.length]; stations.push(node); }
+      else {
+        node.x = last[0]; node.y = last[1]; node.entry = end; node.out = [];
+        switches.push(node);
+        for (const kid of node.kids) node.out.push(link(end, last, kid));
+      }
+      return edges.indexOf(e);
     }
-    return pts;
+    const tc = cc(g.tunnel.cell), back = (g.tunnel.d + 2) % 4;
+    const mouth = [tc[0] + DV[back][0] * CELL / 2, tc[1] + DV[back][1] * CELL / 2];
+    const first = link(mouth, tc, g.root);
+    map = { tunnel: { ...g.tunnel, x: tc[0], y: tc[1], mouth }, first };
+    // décor : petits sapins sur les cases libres, taches de texture
+    const trees = [];
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (!occ.has(key([c, r])) && Math.random() < .35) trees.push([c * CELL + rnd(2, 8), r * CELL + rnd(3, 9), .7 + Math.random() * .5]);
+    const specks = [];
+    for (let i = 0; i < 160; i++) specks.push([Math.random() * W, Math.random() * H, .2 + Math.random() * .6, Math.random() < .5]);
+    deco = { trees, specks };
   }
 
-  let st = null, run = 0, raf = 0, scale = 1, theme = {};
-
-  function readTheme() {
-    const cs = getComputedStyle(document.documentElement);
-    for (const k of ["fg", "muted", "line", "tile", "accent", "surface", "good", "bad"]) theme[k] = cs.getPropertyValue("--" + k).trim();
-  }
+  /* ----- Dessin ----- */
+  let st = null, run = 0, raf = 0, scale = 1;
   function resize() {
-    const w = canvas.parentElement.clientWidth || 360;
-    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.parentElement.clientWidth || 360, dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(w * H / W * dpr);
     canvas.style.height = (w * H / W) + "px";
     scale = canvas.width / W;
   }
+  function pathLine(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) ctx.lineTo(p[0], p[1]); }
+  function rails(pts, light) {
+    ctx.lineCap = "butt"; ctx.lineJoin = "round";
+    pathLine(pts); ctx.setLineDash([.7, 1.3]); ctx.lineWidth = 5.2; ctx.strokeStyle = light ? "#2c6a45" : "#1f4a32"; ctx.stroke(); ctx.setLineDash([]);
+    pathLine(pts); ctx.lineWidth = 3.6; ctx.strokeStyle = light ? "#245a3a" : "#183a28"; ctx.stroke();
+    pathLine(pts); ctx.lineWidth = 2; ctx.strokeStyle = light ? "#6fd08b" : "#2b6845"; ctx.stroke();
+  }
+  function house(x, y, col, s = .92) {
+    ctx.save(); ctx.translate(x, y - .5); ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(-3.4, 3.4); ctx.lineTo(-3.4, -.8); ctx.lineTo(-1.6, -3.2); ctx.lineTo(-1.6, -4.6); ctx.lineTo(-.6, -4.6); ctx.lineTo(-.6, -3.9);
+    ctx.lineTo(0, -4.6); ctx.lineTo(3.4, -.8); ctx.lineTo(3.4, 3.4); ctx.closePath();
+    ctx.lineWidth = 1.1; ctx.strokeStyle = "#fff"; ctx.lineJoin = "round"; ctx.stroke(); ctx.fillStyle = col; ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(-1, .9, 2, 2.5); ctx.fillRect(-2.6, -.3, 1.3, 1.2); ctx.fillRect(1.3, -.3, 1.3, 1.2);
+    ctx.restore();
+  }
+  function loco(x, y, a, col) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    ctx.lineJoin = "round"; ctx.lineWidth = .7; ctx.strokeStyle = "#fff"; ctx.fillStyle = col;
+    ctx.beginPath(); ctx.rect(-3, -1.7, 3.6, 3.4); ctx.rect(.6, -1.2, 2.2, 2.4); ctx.rect(2.8, -.7, .6, 1.4); ctx.stroke(); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fillRect(-2.4, -1.1, 1.4, 2.2);
+    ctx.restore();
+  }
+  // Montagne vue de profil, tunnel tourné vers la carte (comme l'original).
+  function mountain() {
+    const t = map.tunnel;
+    ctx.save(); ctx.translate(t.mouth[0], t.mouth[1]); if (t.side === "R") ctx.scale(-1, 1);
+    const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill(); };
+    poly([[-1, 5], [-1, -13], [3, -17], [7, -15.5], [8.5, -9], [12.5, -11], [15.5, -6], [14.5, 5]], "#2a6441");
+    poly([[3, -17], [7, -15.5], [5.5, -13.5], [1, -14.5]], "#5cb97a");
+    poly([[8.5, -9], [12.5, -11], [13.6, -8.6], [9.6, -7.2]], "#5cb97a");
+    poly([[7, -15.5], [8.5, -9], [6.4, -4], [5.5, -13.5]], "#23573a");
+    poly([[12.5, -11], [15.5, -6], [14.5, 5], [13.6, -8.6]], "#23573a");
+    poly([[9.6, -7.2], [13.6, -8.6], [14.5, 5], [10, 5]], "#3d8f5b");
+    ctx.fillStyle = "#14301f"; ctx.fillRect(8.6, -3.2, 2.4, 6.4);
+    ctx.fillStyle = "#4a9a68"; ctx.fillRect(10.6, -3.8, 1.1, 7.6); ctx.fillRect(8.2, -4.4, 3.5, 1.2);
+    ctx.restore();
+  }
+  function draw(now) {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const bg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, 70);
+    bg.addColorStop(0, "#3a8a58"); bg.addColorStop(1, "#286a42");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    for (const [x, y, r, dark] of deco.specks) { ctx.fillStyle = dark ? "rgba(0,0,0,.07)" : "rgba(255,255,255,.05)"; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill(); }
+    for (const [x, y, s] of deco.trees) { ctx.fillStyle = "rgba(20,60,36,.55)"; ctx.beginPath(); ctx.moveTo(x, y - 2.6 * s); ctx.lineTo(x - 1.3 * s, y + .6 * s); ctx.lineTo(x + 1.3 * s, y + .6 * s); ctx.closePath(); ctx.fill(); }
+    for (const e of edges) rails(e.pts, false);
+    for (const sw of switches) {
+      ctx.beginPath(); ctx.arc(sw.x, sw.y, 4.4, 0, 6.29); ctx.fillStyle = "#1f4a32"; ctx.fill();
+      ctx.beginPath(); ctx.arc(sw.x, sw.y, 3.9, 0, 6.29); ctx.fillStyle = "#5cc27a"; ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(sw.x, sw.y, 3.9, 0, 6.29); ctx.clip();
+      const e = edges[sw.out[sw.dir]];
+      const k = e.pts.findIndex((p, i) => i > 0 && Math.hypot(p[0] - sw.x, p[1] - sw.y) >= CELL / 2 - .01);
+      rails(e.pts.slice(0, k + 1), true);
+      ctx.restore();
+    }
+    for (const n of stations) house(n.x, n.y, n.color);
+    for (const tr of st.trains) { const p = at(edges[tr.e], tr.d); loco(p.x, p.y, p.a, tr.to.color); }
+    mountain();
+    for (const n of stations) if (n.flash && now - n.flash.t < 900) {
+      const a = 1 - (now - n.flash.t) / 900;
+      if (n.flash.ok) { ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(n.x, n.y - 1, 5 + 3 * (1 - a), 0, 6.29); ctx.stroke(); }
+      else { ctx.strokeStyle = `rgba(242,120,40,${Math.min(1, a * 1.6)})`; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(n.x - 3.4, n.y - 4.6); ctx.lineTo(n.x + 3.4, n.y + 2.2); ctx.moveTo(n.x + 3.4, n.y - 4.6); ctx.lineTo(n.x - 3.4, n.y + 2.2); ctx.stroke(); }
+    }
+    if (st.phase === "count") {
+      const k = Math.max(1, 3 - Math.floor((now - st.countAt) / 700));
+      ctx.fillStyle = "#1f8ea6"; ctx.beginPath(); ctx.arc(W / 2, H / 2, 6, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "700 7px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(k, W / 2, H / 2 + .4);
+    }
+  }
+
+  /* ----- Choix du niveau ----- */
+  function levelsUi() {
+    const max = maxUnlocked(), box = $("t-levels");
+    box.innerHTML = "";
+    for (let k = 1; k <= MAX_LEVEL; k++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.k = k;
+      const on = k >= MIN_LEVEL && k <= max;
+      b.disabled = !on;
+      b.className = k === st.level ? "sel" : "";
+      b.setAttribute("aria-label", `Niveau ${k} : ${k} gares${on ? "" : " (verrouillé)"}`);
+      const col = on ? PALETTE[k - 1] : "rgba(255,255,255,.12)";
+      b.innerHTML = `<svg viewBox="-5 -6 10 10" aria-hidden="true"><path d="M-3.4 3.4V-.8L-1.6-3.2V-4.6H-.6V-3.9L0-4.6 3.4-.8V3.4Z" fill="${col}" stroke="${on ? "#fff" : "rgba(255,255,255,.25)"}" stroke-width=".7" stroke-linejoin="round"/></svg><b>${k}</b>`;
+      b.addEventListener("click", () => { if (!on || st.phase !== "pick") return; st.level = k; newMap(); levelsUi(); });
+      box.appendChild(b);
+    }
+  }
 
   function paint() {
     $("t-level").textContent = st.level;
+    const left = Math.max(0, Math.ceil(st.left / 1000));
+    $("t-time").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
     $("t-ok").textContent = st.ok + "/" + st.done;
-    $("t-left").textContent = st.total - st.done;
   }
   function say(text, cls = "") { const s = $("t-status"); s.textContent = text; s.className = "status " + cls; }
-
-  function line(pts, w, color) {
-    ctx.beginPath(); ctx.moveTo(pts[0][0] * scale, pts[0][1] * scale);
-    for (const p of pts.slice(1)) ctx.lineTo(p[0] * scale, p[1] * scale);
-    ctx.lineWidth = w * scale; ctx.strokeStyle = color; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
-  }
-  function rrect(x, y, w, h, r) {
-    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-  }
-
-  function draw(now) {
-    const s = scale;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = theme.surface; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    for (const e of edges) line(e.pts, 2, theme.tile);
-    for (const sw of switches) line(partial(edges[sw.out[sw.dir]], 6), 2, theme.accent);
-    ctx.fillStyle = theme.fg;
-    rrect((st.tunnel.x - 4) * s, (st.tunnel.y - 4.5) * s, 6 * s, 9 * s, 2.5 * s); ctx.fill();
-    for (const n of stations) {
-      if (n.flash && now - n.flash.t < 600) {
-        ctx.beginPath(); ctx.arc(n.x * s, n.y * s, 5.5 * s, 0, Math.PI * 2);
-        ctx.fillStyle = n.flash.ok ? theme.good : theme.bad; ctx.globalAlpha = 0.4; ctx.fill(); ctx.globalAlpha = 1;
-      }
-      ctx.fillStyle = n.color; ctx.strokeStyle = theme.muted; ctx.lineWidth = 0.35 * s;
-      ctx.beginPath();
-      ctx.moveTo((n.x - 3) * s, (n.y + 3) * s); ctx.lineTo((n.x - 3) * s, (n.y - 1.2) * s); ctx.lineTo(n.x * s, (n.y - 3.8) * s);
-      ctx.lineTo((n.x + 3) * s, (n.y - 1.2) * s); ctx.lineTo((n.x + 3) * s, (n.y + 3) * s); ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-    for (const n of switches) {
-      ctx.beginPath(); ctx.arc(n.x * s, n.y * s, 2.6 * s, 0, Math.PI * 2);
-      ctx.fillStyle = theme.accent; ctx.fill();
-      ctx.lineWidth = 0.7 * s; ctx.strokeStyle = theme.surface; ctx.stroke();
-    }
-    for (const tr of st.trains) {
-      const p = at(edges[tr.e], tr.d);
-      ctx.save(); ctx.translate(p.x * s, p.y * s); ctx.rotate(p.a);
-      ctx.fillStyle = tr.to.color;
-      rrect(-2.6 * s, -1.7 * s, 5.2 * s, 3.4 * s, 1.1 * s); ctx.fill();
-      ctx.lineWidth = 0.35 * s; ctx.strokeStyle = theme.muted; ctx.stroke();
-      ctx.restore();
-    }
-  }
+  function newMap() { buildMap(st.level); paint(); resize(); draw(performance.now()); }
 
   function reset() {
     run++; cancelAnimationFrame(raf);
-    const level = currentLevel();
-    const tunnel = buildMap(stationsFor(level));
-    st = { level, tunnel, total: trainsFor(level), spawned: 0, ok: 0, done: 0, trains: [], started: false, last: 0, nextSpawn: 0, interval: 3200 };
-    readTheme(); resize(); paint(); draw(performance.now());
-    $("t-start-wrap").hidden = false; $("t-end").hidden = true;
-    say(`Niveau ${level} : ${stations.length} gares, ${st.total} trains.`);
+    st = { level: maxUnlocked(), ok: 0, done: 0, trains: [], phase: "pick", left: DURATION, last: 0, nextSpawn: 0 };
+    $("t-pick").hidden = false; $("t-go-wrap").hidden = false; $("t-end").hidden = true;
+    say("Choisis ton niveau (nombre de gares), puis Continuer.");
+    newMap(); levelsUi();
   }
   function stop() { run++; cancelAnimationFrame(raf); }
 
+  const interval = () => Math.max(3000, 5600 - 250 * st.level) + rnd(-400, 400);
   function step(now) {
     const dt = Math.min(50, now - st.last); st.last = now;
-    st.nextSpawn -= dt;
-    const clear = !st.trains.some(t => t.e === 0 && t.d < 8);
-    if (st.spawned < st.total && st.nextSpawn <= 0 && clear) {
-      st.trains.push({ to: stations[Math.floor(Math.random() * stations.length)], e: 0, d: 0 });
-      st.spawned++; st.nextSpawn = st.interval;
-    }
-    for (const tr of st.trains) {
-      tr.d += SPEED * dt / 1000;
-      while (tr.d >= edges[tr.e].len) {
-        const e = edges[tr.e], node = e.to;
-        if (node.type === "station") { arrive(tr, node, now); break; }
-        tr.d -= e.len; tr.e = node.out[node.dir];
+    if (st.phase === "count") { if (now - st.countAt >= 2100) { st.phase = "play"; st.nextSpawn = 300; say("Touche un aiguillage pour le basculer."); } }
+    else {
+      st.left = Math.max(0, st.left - dt);
+      st.nextSpawn -= dt;
+      const clear = !st.trains.some(t => t.e === map.first && t.d < 9);
+      if (st.left > 0 && st.nextSpawn <= 0 && clear) {
+        st.trains.push({ to: pick(stations), e: map.first, d: 0 });
+        st.nextSpawn = interval();
       }
+      for (const tr of st.trains) {
+        tr.d += SPEED * dt / 1000;
+        while (tr.d >= edges[tr.e].len) {
+          const e = edges[tr.e], node = e.to;
+          if (node.type === "station") { arrive(tr, node, now); break; }
+          tr.d -= e.len; tr.e = node.out[node.dir];
+        }
+      }
+      st.trains = st.trains.filter(t => !t.gone);
     }
-    st.trains = st.trains.filter(t => !t.gone);
     paint(); draw(now);
-    if (st.done >= st.total) end();
+    if (st.phase === "play" && st.left <= 0 && !st.trains.length) end();
   }
-
-  // Le rythme suit le joueur : plus rapide après une réussite, plus lent après une erreur.
   function arrive(tr, node, now) {
     tr.gone = true; st.done++;
     const ok = tr.to === node;
     node.flash = { ok, t: now };
-    if (ok) { st.ok++; st.interval = Math.max(1300, st.interval * 0.93); say("Bonne gare !", "good"); }
-    else { st.interval = Math.min(4200, st.interval * 1.3); say("Mauvaise gare.", "bad"); }
+    if (ok) { st.ok++; snd("good"); } else { snd("bad"); say("Mauvaise gare !", "bad"); setTimeout(() => { if (st && st.phase === "play") say(""); }, 900); }
   }
-
-  function loop(my) {
-    raf = requestAnimationFrame(now => { if (my !== run) return; step(now); if (my === run && st.started) loop(my); });
-  }
+  function loop(my) { raf = requestAnimationFrame(now => { if (my !== run) return; step(now); if (my === run && st.phase !== "over") loop(my); }); }
 
   function start() {
-    $("t-start-wrap").hidden = true;
-    st.started = true; st.last = performance.now(); st.nextSpawn = 500;
-    say("Touche un aiguillage pour le basculer.");
+    $("t-pick").hidden = true; $("t-go-wrap").hidden = true; $("t-end").hidden = true;
+    st.phase = "count"; st.countAt = performance.now(); st.last = st.countAt;
+    say("");
     loop(run);
   }
 
   function end() {
-    st.started = false; run++;
-    const score = st.ok * 100 * st.level, misses = st.done - st.ok, allowed = missesFor(st.level);
-    const prevBest = bestFor("trains");
-    const up = st.level < MAX_LEVEL && misses <= allowed;
-    const next = up ? st.level + 1 : st.level;
+    st.phase = "over"; run++;
+    const n = st.level, score = st.ok * 100 * n, misses = st.done - st.ok;
+    const prevBest = bestFor("trains"), max = maxUnlocked();
+    const up = n === max && max < MAX_LEVEL && misses <= UNLOCK_MAX_MISSES && st.ok > 0;
+    const next = up ? max + 1 : max;
     $("t-final").textContent = score;
-    $("t-end-detail").textContent = `${st.ok} trains sur ${st.done} à la bonne gare, au niveau ${st.level}. ` +
-      (up ? `Tu passes au niveau ${next}.`
-        : st.level === MAX_LEVEL ? "Tu es au niveau maximum."
-        : `Il faut au plus ${allowed} erreur${allowed > 1 ? "s" : ""} pour passer au niveau ${st.level + 1}.`);
+    $("t-end-detail").textContent = `${st.ok} train${st.ok > 1 ? "s" : ""} sur ${st.done} à la bonne gare, avec ${n} gares. ` +
+      (up ? `Nouvelle gare débloquée : niveau ${next}.`
+        : n < max ? `Ton meilleur niveau reste ${max}.`
+        : n === MAX_LEVEL ? "Tu es au niveau maximum."
+        : `Il faut au plus ${UNLOCK_MAX_MISSES} erreurs pour ajouter une gare.`);
     $("t-end-record").hidden = !(score > prevBest && score > 0);
-    $("t-again").textContent = up ? "Niveau suivant" : "Rejouer";
-    $("t-end").hidden = false;
-    say("");
-    addScore({ game: "trains", score, correct: st.ok, total: st.done, level: st.level, next, at: new Date().toISOString() });
+    $("t-end").hidden = false; say(""); snd("end");
+    addScore({ game: "trains", score, correct: st.ok, total: st.done, level: n, next, v: 2, at: new Date().toISOString() });
   }
 
   canvas.addEventListener("pointerdown", e => {
-    if (!st || !st.started) return;
+    if (!st || st.phase !== "play") return;
     e.preventDefault();
     const r = canvas.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
@@ -2305,13 +2448,12 @@ const T = (() => {
     if (best) best.dir = 1 - best.dir;
   });
   window.addEventListener("resize", () => { if (st && !$("trains").hidden) { resize(); draw(performance.now()); } });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (st) { readTheme(); draw(performance.now()); } });
 
-  $("t-start").addEventListener("click", start);
-  $("t-again").addEventListener("click", () => { reset(); start(); });
+  $("t-go").addEventListener("click", start);
+  $("t-again").addEventListener("click", reset);
   $("t-home").addEventListener("click", () => go("home"));
   $("t-back").addEventListener("click", () => go("home"));
-  return { reset, stop };
+  return { reset, stop, _st: () => st, _sw: () => switches, _gen: n => { buildMap(n); return { stations: stations.length, switches: switches.length }; } };
 })();
 
 /* ---------- Outils communs ---------- */
@@ -6308,7 +6450,7 @@ const CAT_NAMES = ["Mémoire", "Attention", "Rapidité", "Adaptabilité", "Raiso
 function catIndex(g) { const w = g.skill.split(/[ ·]/)[0]; return CAT_NAMES.indexOf(w === "Vitesse" ? "Rapidité" : w); }
 const HOWTO = {
   grille: ["Des cases s'allument l'une après l'autre.", "Retouche-les dans le même ordre.", "La séquence s'allonge à chaque réussite. Trois erreurs et la partie s'arrête."],
-  trains: ["Des trains de couleur sortent du tunnel.", "Touche les aiguillages pour changer leur route.", "Envoie chaque train à la gare de sa couleur."],
+  trains: ["Des trains de couleur sortent du tunnel pendant 2 minutes.", "Touche un aiguillage (disque vert) pour basculer la voie : le rail clair montre où partira le prochain train.", "Envoie chaque train à la maison de sa couleur. Chaque train bien arrivé vaut 100 × le nombre de gares ; sans erreur, tu débloques une gare de plus."],
   courant: ["Flèches bleues : réponds dans le sens où elles pointent.", "Flèches ambre : réponds dans le sens où elles se déplacent.", "Va vite et juste : les bonnes réponses d'affilée font monter le bonus."],
   pierre: ["Fixe le point au centre.", "Des chiffres apparaissent un court instant autour.", "Touche ensuite leurs places dans l'ordre."],
   tableau: ["Deux calculs s'affichent.", "Touche celui qui donne le plus grand résultat.", "Les bonnes réponses d'affilée font monter le bonus."],
